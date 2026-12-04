@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACOL Bridgeclub &amp; Bridgeschule München</title>
+<meta name="description" content="ACOL Bridgeclub e.V. München – Bridge lernen, spielen und trainieren. Turniere, Spielübungen, Kurse und Bridgereisen mit Aurel Barber.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#000099; --blue-soft:#eef0fa; --ink:#1a1a1a; --muted:#5f6370;
+  --line:#e3e5ec; --bg-alt:#f6f7fa; --r:8px; --side:270px;
+  --font:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#fff;line-height:1.65;font-size:16.5px;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+h1,h2,h3{line-height:1.2;letter-spacing:-.01em;font-weight:700}
+h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin-bottom:.5em}
+h2{font-size:1.35rem;margin:1.6em 0 .5em}
+h3{font-size:1.1rem;margin-bottom:.4em}
+p+p{margin-top:12px}
+.label{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+.lead{font-size:1.08rem;color:var(--muted)}
+.muted{color:var(--muted)}
+.btn{display:inline-block;padding:11px 20px;border-radius:var(--r);font-weight:600;font-size:.95rem;text-decoration:none;background:var(--blue);color:#fff}
+.btn:hover{opacity:.9}
+
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--side);background:var(--blue);display:flex;flex-direction:column;overflow-y:auto;z-index:20}
+.logo{display:block;background:#fff;padding:18px 22px}
+.logo img{width:100%;max-width:200px}
+.sidebar nav{padding:14px 0 24px}
+.sidebar nav a{display:block;color:#fff;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.3;padding:10px 24px;border-left:4px solid transparent}
+.sidebar nav a:hover{background:rgba(255,255,255,.08)}
+.sidebar nav a.active{background:rgba(255,255,255,.14);border-left-color:#fff}
+.side-foot{margin-top:auto;padding:20px 24px;color:rgba(255,255,255,.75);font-size:.84rem;border-top:1px solid rgba(255,255,255,.15)}
+.side-foot a{color:#fff;text-decoration:none}
+
+.topbar{display:none}
+main{margin-left:var(--side);min-height:100vh;display:flex;flex-direction:column}
+.page{display:none;padding:56px 56px 72px;max-width:980px;width:100%}
+.page.active{display:block}
+footer{margin-top:auto;border-top:1px solid var(--line);padding:22px 56px;font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 24px}
+footer a{color:var(--muted)}
+
+/* Bausteine */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card p{color:var(--muted);font-size:.95rem}
+.card p b{color:var(--ink)}
+.card.link{text-decoration:none;color:inherit;display:block;transition:border-color .15s}
+.card.link:hover{border-color:var(--blue)}
+.card .d{font-weight:700;color:var(--blue);font-size:.88rem;margin-bottom:6px}
+.box{background:var(--bg-alt);border-radius:var(--r);padding:24px}
+.qa h2{color:var(--blue)}
+.qa p{color:#333}
+.book{display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:center;margin-top:44px;padding:24px;border:1px solid var(--line);border-radius:var(--r)}
+.book img{border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+
+.list{list-style:none;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.list li > :first-child{color:var(--muted)}
+.list li b{color:var(--blue)}
+.facts li > :last-child{font-weight:600}
+
+.timeline{list-style:none;border-left:2px solid var(--line);padding-left:20px;display:grid;gap:12px;margin-top:8px}
+.timeline li{position:relative;color:var(--muted);font-size:.95rem}
+.timeline li::before{content:"";position:absolute;left:-26px;top:8px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #b8bdd0}
+.timeline li.now::before{background:var(--blue);border-color:var(--blue)}
+.timeline b{color:var(--ink);font-weight:600}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:28px}
+.day{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 10px;min-height:170px;display:flex;flex-direction:column;gap:8px}
+.day h4{font-size:.88rem;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.day.off{background:var(--bg-alt)}
+.day.off h4{color:var(--muted)}
+.slot{border-radius:6px;padding:8px 10px;font-size:.8rem;line-height:1.35}
+.slot time{display:block;font-weight:700;font-size:.92rem;margin-bottom:2px}
+.slot.t{background:var(--blue);color:#fff}
+.slot.u{background:var(--blue-soft);color:var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px;font-size:.88rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+
+.offer{border:1.5px solid var(--blue);border-radius:var(--r);padding:28px}
+.price{font-size:2.2rem;font-weight:700;color:var(--blue);margin:16px 0 2px}
+.price small{font-size:.95rem;color:var(--muted);font-weight:500}
+
+.barber{display:grid;grid-template-columns:200px 1fr;gap:40px;align-items:start}
+.barber img{border-radius:var(--r)}
+details.more{margin-top:14px}
+details.more summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:.95rem}
+details.more .list{margin-top:10px}
+
+table.prices{width:100%;border-collapse:collapse;font-size:.93rem;margin-top:10px}
+table.prices th{text-align:left;font-weight:600;color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 0;border-bottom:1px solid var(--line)}
+table.prices td{padding:12px 0;border-bottom:1px solid var(--line)}
+table.prices td:not(:first-child),table.prices th:not(:first-child){text-align:right;font-weight:600;padding-left:16px;white-space:nowrap}
+
+.erg-filter{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;align-items:center}
+.erg-filter input{flex:1;min-width:220px;font:inherit;font-size:.95rem;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);outline:none}
+.erg-filter input:focus{border-color:var(--blue)}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{font:inherit;font-size:.9rem;font-weight:600;background:#fff;border:0;padding:9px 16px;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--blue);color:#fff}
+.results{list-style:none;border-top:1px solid var(--line);margin:8px 0 10px}
+.results a{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:baseline;padding:11px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:.95rem}
+.results a:hover{background:var(--blue-soft)}
+.results .dt{font-weight:600;color:var(--blue);white-space:nowrap}
+.results .dt span{color:var(--muted);font-weight:500;margin-right:6px}
+.results .win{color:var(--muted);font-size:.85rem;text-align:right}
+.results mark{background:#fff3b0;color:inherit;border-radius:2px}
+.back{text-decoration:none;font-weight:600;font-size:.93rem}
+.subtabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.subtabs a{padding:10px 14px;text-decoration:none;font-weight:600;font-size:.93rem;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.subtabs a.on{color:var(--blue);border-bottom-color:var(--blue)}
+.subtabs a:hover{color:var(--blue)}
+table.erg{width:100%;border-collapse:collapse;font-size:.95rem;margin-bottom:28px}
+table.erg caption{text-align:left;font-weight:700;font-size:1.05rem;padding:0 0 10px}
+table.erg th{text-align:left;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
+table.erg td{padding:10px;border-bottom:1px solid var(--line)}
+table.erg td.n,table.erg th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.erg td.rang{font-weight:700;color:var(--blue);width:60px}
+table.erg td.paar{font-weight:500}
+table.erg tr.top td{background:#f7f8fd}
+.frame{width:100%;height:75vh;min-height:500px;border:1px solid var(--line);border-radius:var(--r)}
+
+.map{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin-top:24px}
+.map iframe{width:100%;height:420px;border:0;display:block}
+
+.event{border-left:4px solid var(--blue);padding:6px 0 6px 22px;margin:24px 0}
+.event .when{font-size:1.5rem;font-weight:700;color:var(--blue)}
+
+@media (max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:280px}
+  .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .sidebar .logo{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 18px}
+  .topbar img{height:44px;width:auto}
+  .topbar button{background:var(--blue);color:#fff;border:0;border-radius:6px;font-size:1.3rem;width:42px;height:40px;cursor:pointer}
+  main{margin-left:0}
+  .page{padding:36px 20px 56px}
+  footer{padding:20px}
+  .grid2,.grid3,.barber,.book{grid-template-columns:1fr}
+  .barber img,.book img{max-width:200px}
+  .week{grid-template-columns:repeat(2,1fr)}
+  .results a{grid-template-columns:1fr;gap:2px}
+  .results .win{text-align:left}
+  table.erg{font-size:.85rem}
+  table.erg td,table.erg th{padding:8px 5px}
+  table.erg .opt{display:none}
+  .list li{grid-template-columns:1fr;gap:2px}
+}
+/* Upload */
+.erg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.btn-ghost{font:inherit;font-size:.88rem;font-weight:600;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;cursor:pointer}
+.btn-ghost:hover{border-color:var(--blue)}
+dialog.up{margin:auto;border:0;border-radius:12px;padding:28px;width:min(520px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,40,.25)}
+dialog.up::backdrop{background:rgba(0,0,40,.35)}
+dialog.up h2{margin:0 0 6px}
+.up-close{position:absolute;top:14px;right:16px;background:none;border:0;font-size:1.4rem;color:var(--muted);cursor:pointer}
+.up-drop{border:1.5px dashed #c9cdea;border-radius:var(--r);padding:22px;text-align:center;margin:18px 0 14px;color:var(--muted);font-size:.92rem}
+.up-drop.over{border-color:var(--blue);background:var(--blue-soft)}
+.up-drop label{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline}
+.up-drop input{display:none}
+.up-preview{background:var(--blue-soft);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;font-size:.92rem}
+.up-date{font-weight:700;color:var(--blue)}
+.up-title{font-weight:600;margin:2px 0}
+.up-pages{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.85rem}
+.up-pages .no{color:var(--muted)}
+.up-warn{margin:10px 0 0;font-size:.85rem;color:#8a5a00}
+.up-field{display:block;font-size:.88rem;font-weight:600;margin-bottom:14px}
+.up-field input{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r)}
+.up-field input:focus{outline:none;border-color:var(--blue)}
+.up-msg{font-size:.9rem;margin:0 0 14px}
+.up-msg.err{color:#b00020}
+.up-msg.ok{color:#0a6b2e}
+dialog.up .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+dialog.up .btn:disabled{opacity:.4;cursor:default}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a href="#startseite" class="logo"><img src="assets/logo.png" alt="ACOL Bridge Club Bridge Schule"></a>
+  <nav id="nav">
+    <a href="#startseite">Startseite</a>
+    <a href="#ueber-uns">Über uns</a>
+    <a href="#aktuelles">Aktuelles</a>
+    <a href="#spielprogramm">Spiel - und Übungsprogramm</a>
+    <a href="#aurel-barber">Über Aurel Barber</a>
+    <a href="#kursangebot">Kursangebot</a>
+    <a href="#sonderturniere">Sonderturniere</a>
+    <a href="#standort">Standort</a>
+    <a href="#bridgereisen">Bridgereisen</a>
+    <a href="#ergebnisse">Ergebnisse</a>
+    <a href="#pokal">Acol-BC Pokal</a>
+    <a href="#tag-der-offenen-tuer">Tag der offenen Tür</a>
+    <a href="#raumvermietung">Raumvermietung</a>
+    <a href="#bilder">Bilder</a>
+    <a href="#impressum">Impressum</a>
+  </nav>
+  <div class="side-foot">Wagenbauerstraße 14<br>81677 München<br><a href="tel:+491728189490">0172 81 89 490</a></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <a href="#startseite"><img src="assets/logo.png" alt="ACOL Bridge Club Bridge Schule"></a>
+    <button aria-label="Menü" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+  </div>
+
+  <!-- STARTSEITE -->
+  <section class="page" id="startseite">
+    <div class="label">ACOL Bridgeclub &amp; Bridgeschule München</div>
+    <h1>Willkommen beim ACOL Bridgeclub</h1>
+    <p class="lead">Turniere, Spielübungen mit Erklärungen und eine eigene Bridgeschule – für Anfänger, Fortgeschrittene und erfahrene Spieler. Mit und ohne Partner willkommen.</p>
+
+    <div class="grid3" style="margin-top:32px">
+      <a class="card link" href="#aktuelles"><div class="d">Neu</div><h3>Neue Location</h3><p>Seit 01.11.2026: Wagenbauerstraße 14, 81677 München</p></a>
+      <a class="card link" href="#kursangebot"><div class="d">Do, 10.12.2026</div><h3>Neuer Bridgekurs</h3><p>19 Uhr · Anfänger &amp; Fortgeschrittene</p></a>
+      <a class="card link" href="#tag-der-offenen-tuer"><div class="d">Sa, 12.12.2026</div><h3>Tag der offenen Tür</h3><p>10–19 Uhr · Keine Anmeldung nötig</p></a>
+    </div>
+
+    <div class="qa">
+      <h2>Was ist Bridge?</h2>
+      <p>Bridge ist Leben. Scheint provokativ, entspricht aber hundertprozentig der Wahrheit.</p>
+      <h2>Welche Eigenschaften sollte man besitzen, um Bridge lernen zu können?</h2>
+      <p>Spielen wollen wir alle. Das ist in uns verankert. Zusätzlich sollte man den Wunsch verspüren, sich kontinuierlich mental und geistig weiterentwickeln zu wollen.</p>
+      <h2>Welche Eigenschaften werden durch Bridge gefördert?</h2>
+      <p>In erster Linie das logische Denken, das Lang- und Kurzzeitgedächtnis, sportliches Verhalten, also Fair Play, Kommunikation und – last but not least – die wichtigsten Tugenden des Menschen: Freiheit, Gerechtigkeit, Besonnenheit und Weisheit.</p>
+      <h2>Wenn Bridge eine Lebensaufgabe ist – womit und wann muss ich anfangen?</h2>
+      <p>Bridge ist eine unerschöpfliche Quelle, aus der man ein Leben lang seine Spiellust stillen und – falls richtig angewandt – die erwähnten Eigenschaften entwickeln kann. Der Anfang ist selbstverständlich eine richtige Basis. Die wichtigen Grundprinzipien werden im Buch und in Kursen ausführlich beschrieben.</p>
+      <p>Man kann in jedem Alter anfangen, Bridge zu lernen. Es ist nie zu spät. Wichtig ist, dass die Einstellung stimmt – so kann man die Grundprinzipien von Bridge auf das tägliche Leben übertragen.</p>
+    </div>
+
+    <div class="book">
+      <img src="assets/front_cover.JPG" alt="Buchcover „Bridge“ von Aurel Barber">
+      <div>
+        <div class="label">Neu erschienen</div>
+        <h3>Aurel Barber: Bridge</h3>
+        <p class="muted">Erstmals in der Bridgeliteratur werden die Grundprinzipien des Bridge in diesem Buch erläutert und auch logisch begründet. Diese Ideen sind eine Quintessenz aus Aurel Barbers Spielerfahrung und dessen Leben und Leidenschaft für Bridge.</p>
+        <p style="margin-top:10px"><b>24,90 € plus Versand</b></p>
+        <p style="margin-top:16px"><a class="btn" href="mailto:info@acol-bridgeclub.de?subject=Buchbestellung%20Bridge">Bestellen per E-Mail</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÜBER UNS -->
+  <section class="page" id="ueber-uns">
+    <div class="label">Über uns</div>
+    <h1>Willkommen beim ACOL Bridgeclub München</h1>
+    <p class="lead">In unserem Club ist Fair Play oberstes Gebot. Wir sehen Bridge als ideales Training für die „grauen Zellen“ – seit 1998 vom Olympischen Komitee als Denksport anerkannt.</p>
+    <p class="muted" style="margin-top:14px">Bei uns finden Sie optimale Bedingungen für Bridge als Denksport, mentale und geistige Betätigung, sinnvolle Spiellust und soziales Treffen. Der Verein steht allen Menschen offen, die Bridge lernen oder spielen möchten. Anfänger, Fortgeschrittene oder erfahrene Spieler sind mit und ohne Bridgepartner willkommen. Die genauen Öffnungszeiten finden Sie im <a href="#spielprogramm">Spiel- und Übungsprogramm</a>.</p>
+
+    <div class="grid2" style="margin-top:36px">
+      <div>
+        <h3>Unsere Stationen</h3>
+        <ul class="timeline">
+          <li><b>29.12.2000</b> – Gründung des ACOL-Bridge Club e.V.</li>
+          <li><b>2001 – 2010</b> – Goetheplatz</li>
+          <li><b>2010 – 2020</b> – Stemmerhof, Plinganserstraße 6</li>
+          <li><b>2020 – 2025</b> – Ismaninger Straße 136</li>
+          <li class="now"><b>ab 01.11.2026</b> – Wagenbauerstraße 14, 81677 München</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Mitgliedschaft</h3>
+        <p class="muted">Mitglied kann jeder Interessierte werden – und ist damit zugleich ordentliches Mitglied im Deutschen Bridgeverband.</p>
+        <ul class="list facts" style="margin-top:14px">
+          <li><span>Erstmitglied</span><span>65 € / Jahr</span></li>
+          <li><span>Zweitmitglied</span><span>25 € / Jahr</span></li>
+          <li><span>Schüler &amp; Studenten</span><span>bis zu 50 % ermäßigt (auch Übungs- und Spielgebühren)</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Atmosphäre</h2>
+    <p class="muted">Um den anspruchsvollen Denksport Bridge in angenehmem Ambiente ausüben zu können, legen wir viel Wert auf eine gute Atmosphäre. Kleine Snacks und Getränke erhalten Sie bei uns zu moderaten Preisen. Im Club ist Rauchen nicht erlaubt – in den Spielpausen ist das im Freien problemlos möglich.</p>
+
+    <h2>ACOL Bridgeschule</h2>
+    <p class="muted">Bestandteil des Clubs ist eine eigene Bridgeschule, in der Bridge als interessanter, spannender und anspruchsvoller Denksport gelehrt wird. Für den Inhalt des Unterrichts ist Aurel Barber verantwortlich. Alle Details finden Sie im <a href="#kursangebot">Kursangebot</a>.</p>
+
+    <h2>Kontakt</h2>
+    <p class="muted">Telefon <a href="tel:+491728189490">0172 81 89 490</a> · <a href="mailto:info@acol-bridgeclub.de">info@acol-bridgeclub.de</a> · <a href="mailto:aurel.barber@acol-bridgeclub.de">aurel.barber@acol-bridgeclub.de</a></p>
+  </section>
+
+  <!-- AKTUELLES -->
+  <section class="page" id="aktuelles">
+    <div class="label">Aktuelles</div>
+    <h1>Wir haben eine neue Location</h1>
+    <p class="lead">Die Adresse lautet: <b style="color:var(--ink)">Wagenbauerstraße 14, 81677 München</b>.</p>
+    <p class="muted" style="margin-top:12px">Alle Zeiten finden Sie im <a href="#spielprogramm">Spiel- und Übungsprogramm</a>.<br>Schöne Grüße, Aurel Barber</p>
+
+    <div class="box" style="margin-top:32px">
+      <h3>Vielen herzlichen Dank an alle, die gespendet haben!</h3>
+      <p class="muted">Spendenkonto: Acol Bridgeclub e.V. · IBAN DE40 7009 3400 0040 3432 77</p>
+    </div>
+
+    <h2>Weitere Termine</h2>
+    <div class="grid2">
+      <a class="card link" href="#kursangebot"><div class="d">Do, 10.12.2026 · 19 Uhr</div><h3>Neuer Bridgekurs</h3><p>Für Anfänger &amp; Fortgeschrittene</p></a>
+      <a class="card link" href="#tag-der-offenen-tuer"><div class="d">Sa, 12.12.2026 · 10–19 Uhr</div><h3>Tag der offenen Tür</h3><p>Alle Interessierten willkommen</p></a>
+    </div>
+
+    <p class="muted" style="margin-top:32px">Vorstand: Aurel Barber · <a href="mailto:info@acol-bridgeclub.de">info@acol-bridgeclub.de</a> · Tel. 0172 81 894 90</p>
+  </section>
+
+  <!-- SPIELPROGRAMM -->
+  <section class="page" id="spielprogramm">
+    <div class="label">Acol Bridgeclub &amp; Bridgeschule</div>
+    <h1>Spiel- und Übungsprogramm</h1>
+    <p class="lead">Turniere mit Clubpunkten und Spielübungen mit ausführlichen Erklärungen von Aurel Barber.</p>
+
+    <div class="week">
+      <div class="day"><h4>Montag</h4><div class="slot t"><time>14:00</time>Bridgeturnier mit Clubpunkten</div></div>
+      <div class="day"><h4>Dienstag</h4><div class="slot t"><time>18:30</time>Bridgeturnier mit Clubpunkten</div></div>
+      <div class="day"><h4>Mittwoch</h4><div class="slot u"><time>16:30</time>Spielübung mit Erklärungen</div></div>
+      <div class="day off"><h4>Donnerstag</h4></div>
+      <div class="day"><h4>Freitag</h4><div class="slot u"><time>14:00</time>Spielübung mit Erklärungen</div><div class="slot u"><time>18:30</time>Spielübung mit Erklärungen</div></div>
+      <div class="day off"><h4>Samstag</h4></div>
+      <div class="day off"><h4>Sonntag</h4></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--blue)"></i>Turnier · Acol BC e.V.</span>
+      <span><i style="background:var(--blue-soft);border:1px solid #c9cdea"></i>Spielübung · Aurel Barber</span>
+    </div>
+
+    <div class="box" style="margin-top:28px">
+      <p><b>Zu den Spielübungen ist keine vorherige Anmeldung erforderlich.</b><br>Alle Systeme willkommen · Einzelne Spieler willkommen</p>
+      <p class="muted">Turnier- und Übungsleiter: Aurel Barber · Handy <a href="tel:+491728189490">0172 81 89 490</a></p>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:.88rem">Änderungen vorbehalten. Stand: 07.11.2026</p>
+  </section>
+
+  <!-- AUREL BARBER -->
+  <section class="page" id="aurel-barber">
+    <div class="label">Über den Autor und Inhaber der Bridgeschule</div>
+    <h1>Aurel Barber</h1>
+    <div class="barber">
+      <img src="assets/barber.jpg" alt="Aurel Barber">
+      <div>
+        <p class="lead">Aurel Barber wurde in Bukarest (Rumänien) geboren und kam Anfang der 90er Jahre nach Deutschland. Seine Erfolge bis 2000 hat er sich ausnahmslos mit zwei seiner Schüler erkämpft – nicht mit etablierten Bridgespielern. 2001 gründete er seine eigene Bridgeschule.</p>
+        <ul class="list" style="margin-top:24px">
+          <li><b>1994</b><span>Teilnahme für Deutschland an der Weltmeisterschaft in den USA – unter den besten 16 Mannschaften der Welt</span></li>
+          <li><b>1993 – 1998</b><span>Mehrfach Silber und Bronze bei Deutschen Team- und Paar-Meisterschaften</span></li>
+          <li><b>2000</b><span>Sieger bei zwei Events des Hirsch-Cups in Tel Aviv</span></li>
+          <li><b>2009, 2012</b><span>Sieger der Bayerischen Paar-Meisterschaft</span></li>
+          <li><b>2024</b><span>1. Platz im Hauptpaarturnier „75 Jahre DBV“, Festspiele Burghausen</span></li>
+        </ul>
+        <details class="more">
+          <summary>Alle Erfolge anzeigen</summary>
+          <ul class="list">
+            <li><b>1993</b><span>2× Silber, 1× Bronze bei den offenen und geschlossenen Deutschen Team- und Paar-Meisterschaften</span></li>
+            <li><b>1995</b><span>Europa-Paarmeisterschaft Rom; 2. Platz Bayerische Int. Paar-Meisterschaft</span></li>
+            <li><b>1996</b><span>3× Silber, 1× Bronze bei Deutschen Meisterschaften; 3. Platz Fränkische Int. Paar-M.</span></li>
+            <li><b>1997</b><span>Europa-Paarmeisterschaft Scheveningen; 3. Platz Einladungsturnier Tel Aviv</span></li>
+            <li><b>1998</b><span>2× Silber DM; dreimal in Folge Sieger in Andechs (1996–98); 2. Platz Bayerische Int. Paar-M.</span></li>
+            <li><b>1999</b><span>Sieger Bonn Cup, Bayerische &amp; Fränkische Paar-M.; Podestplätze in Tel Aviv, Loiben, Salzburg, Innsbruck</span></li>
+            <li><b>2000</b><span>Zwei Siege beim Hirsch-Cup Tel Aviv; 2. und 3. Plätze Fränkische und Bayerische Paar-M.</span></li>
+            <li><b>2001</b><span>Gründung der eigenen Bridgeschule</span></li>
+            <li><b>2003</b><span>1. Platz Fränkische Paar-Meisterschaft</span></li>
+            <li><b>2006</b><span>1. Platz „40 Jahre Bayreuther Bridgeclub“; 2. Platz Fränkische Paar-M.</span></li>
+            <li><b>2009</b><span>Sieg Bayerische Paar-M. und Lindau; 2. Platz Fränkische Paar-M.</span></li>
+            <li><b>2011</b><span>Turniersieg Landshut Paar-Meisterschaft</span></li>
+            <li><b>2012</b><span>Sieg Bayerische Paar-M. und Lindau; 3. Platz Fränkische Paar-M.</span></li>
+            <li><b>2013</b><span>3. Platz Salzburg Int. Paar-M. und Landshut</span></li>
+            <li><b>2017</b><span>Sieg Landshut; 2. Platz Augsburg; 3. Platz Bayerische Paar-M.</span></li>
+            <li><b>2018</b><span>Turniersieg Burghausen Bridge-Marathon</span></li>
+            <li><b>2019</b><span>2. Platz Innsbruck Int. Paar-M.; Sieger Salzburg Int. Paar-M.</span></li>
+            <li><b>2023</b><span>1. Platz Gedächtnisturnier Fritz Babsch &amp; Gesamtsieger Bridge Festival Tulln</span></li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- KURSANGEBOT -->
+  <section class="page" id="kursangebot">
+    <div class="label">ACOL Bridgeschule</div>
+    <h1>Kursangebot</h1>
+    <div class="grid2" style="margin-top:12px">
+      <div class="offer">
+        <div class="label">Nächster Kurs</div>
+        <h3 style="font-size:1.4rem">Neuer Bridgekurs für Anfänger &amp; Fortgeschrittene</h3>
+        <p class="muted">Start am Donnerstag, 10.12.2026 um 19 Uhr. Mindestens 6 Einheiten à 2,5–3 Stunden. Unterlagen sind inbegriffen.</p>
+        <div class="price">175 € <small>pro Person</small></div>
+        <p class="muted" style="font-size:.9rem">20 % Ermäßigung für Paare · 50 % für Schüler &amp; Studenten</p>
+        <p style="margin-top:20px"><a class="btn" href="mailto:info@acol-bridgeclub.de?subject=Anmeldung%20Bridgekurs%2010.12.2026">Anmelden</a></p>
+        <p class="muted" style="font-size:.85rem;margin-top:10px">Anmeldung erforderlich: info@acol-bridgeclub.de</p>
+      </div>
+      <div>
+        <ul class="list facts">
+          <li><span>Kursumfang</span><span>6 Einheiten à 2,5–3 Std.</span></li>
+          <li><span>Gruppengröße</span><span>4 bis 16 Personen</span></li>
+          <li><span>Kurszeiten</span><span>flexibel nach Wunsch der Teilnehmer</span></li>
+          <li><span>Solide Basis</span><span>3 Kurse</span></li>
+          <li><span>Üben nach dem Kurs</span><span>3 Std./Tag mit Aurel Barber · 15 € Gäste / 12 € Mitglieder</span></li>
+        </ul>
+      </div>
+    </div>
+    <h2>Unterricht</h2>
+    <p class="muted">Es werden Kurse für Anfänger, Fortgeschrittene und Spitzenspieler angeboten. Für Anfänger wird das System ACOL (nach Aurel Barber) als Basis gelehrt. Nach dem ersten Kurs kann man eine Mitgliedschaft beantragen, um die weiteren Kosten zu senken. Ziel des Unterrichts und Übens ist, den Einstieg ins Turnierleben schneller zu ermöglichen oder Bridge als Trainingsmethode für die „grauen Zellen“ zu praktizieren.</p>
+    <p class="muted">Fortgeschrittene Schüler oder Spieler, die ein anderes System wie Forum D, Forum D+, Standard American, Better Minor, Kleine Treff usw. gelernt haben, bekommen bei den Spielübungen die richtige Erklärung in ihrem System. Nach dem Spiel werden die Karten aufgelegt und ausführlich erklärt.</p>
+  </section>
+
+  <!-- SONDERTURNIERE -->
+  <section class="page" id="sonderturniere">
+    <div class="label">Turniere</div>
+    <h1>Sonderturniere</h1>
+    <p class="lead">Aktuell sind keine Sonderturniere angekündigt.</p>
+    <div class="box" style="margin-top:24px">
+      <p>Anmeldung erforderlich: <a href="mailto:info@acol-bridgeclub.de">info@acol-bridgeclub.de</a></p>
+      <p class="muted">Vorstand: Aurel Barber</p>
+    </div>
+  </section>
+
+  <!-- STANDORT -->
+  <section class="page" id="standort">
+    <div class="label">Anfahrt</div>
+    <h1>Standort</h1>
+    <p class="lead"><b style="color:var(--ink)">Acol Bridgeclub &amp; Bridgeschule</b><br>Wagenbauerstraße 14, 81677 München</p>
+    <div class="map">
+      <iframe loading="lazy" title="Karte: Wagenbauerstraße 14, München" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2662.484512831537!2d11.616143875233302!3d48.13946365103167!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x479e75657618b499%3A0xea6592ef2fec32d1!2sWagenbauerstra%C3%9Fe%2014%2C%2081677%20M%C3%BCnchen!5e0!3m2!1sde!2sde!4v1795685511746!5m2!1sde!2sde"></iframe>
+    </div>
+    <p style="margin-top:12px"><a href="https://www.google.com/maps/search/?api=1&query=Wagenbauerstra%C3%9Fe+14+81677+M%C3%BCnchen" target="_blank" rel="noopener" style="font-weight:600;text-decoration:none">In Google Maps öffnen →</a></p>
+  </section>
+
+  <!-- BRIDGEREISEN -->
+  <section class="page" id="bridgereisen">
+    <div class="label">Bridgereisen</div>
+    <h1>Bridgetage im Bichlhof, Kitzbühel</h1>
+    <p class="lead">25./26. – 28.06.2026 · Sport- &amp; Wellnesshotel ****S mit Aurel Barber</p>
+    <p class="muted" style="margin-top:16px">Bridge in Kombination mit dem 4-Sterne-Superior-Plus-Resort Bichlhof, Bichlnweg 153, A-6370 Kitzbühel (<a href="http://www.bichlhof.at/" target="_blank" rel="noopener">www.bichlhof.at</a>). Es findet täglich ein Turnier statt (CP nach Richtlinien des DBV) und jeweils ein Übungsabend unabhängig vom System (Forum D, Forum D+, Standard, Better Minor, Acol usw.). Der Programmablauf wird zeitnah im Club ausgehängt.</p>
+    <p class="muted">Der 1.200 m² Wellness- und Schwimmbadbereich steht kostenfrei zur Verfügung; Anwendungen wie Massage oder Kosmetik sind kostenpflichtig und sollten vorher reserviert werden. Der Championship-Golfplatz Eichenheim liegt direkt am Hotel und ist mit hoteleigenen E-Carts erreichbar.</p>
+
+    <h2>Leistungen &amp; Preise</h2>
+    <p class="muted">Inklusive: individuelle Zimmer, reichhaltiges Frühstücksbuffet, Nachmittagsjause (14:30–16:30 Uhr), 4-Gang-Menü am Abend, Wellness-Bereich, Schwimmbad, Parkplatz.</p>
+    <table class="prices">
+      <tr><th>Komplettpreis inkl. Ortstaxe</th><th>3 Nächte (25.–28.06.)</th><th>2 Nächte (26.–28.06.)</th></tr>
+      <tr><td>Einzelzimmer (1 Person)</td><td>610,50 €</td><td>402,00 €</td></tr>
+      <tr><td>Doppelzimmer (2 Personen)</td><td>1.131,00 €</td><td>754,00 €</td></tr>
+    </table>
+    <p class="muted" style="margin-top:14px">Bridgegebühr: Turnier 5 €/Tag, Übungen 10 €/Tag – wird direkt am Tisch bezahlt.</p>
+
+    <h2>Buchung</h2>
+    <p class="muted">Die Angebote sind nicht veränderbar und nicht kombinierbar. Mindestteilnehmerzahl: 12 Personen. Bitte tragen Sie sich auch in die Teilnehmerliste im Club ein. Reservierung unter dem Kontingent „Bridge Reise“ direkt im Hotel: Tel. 0043 (0) 5356 64022, office@bichlhof.at.</p>
+    <p class="muted">Ansprechpartner im Club: Aurel Barber und Maria Leutbecher.</p>
+  </section>
+
+  <!-- ERGEBNISSE -->
+  <section class="page" id="ergebnisse">
+    <div id="erg-list">
+      <div class="erg-head">
+        <div><div class="label">Clubturniere</div>
+        <h1>Ergebnisse</h1></div>
+        <button class="btn-ghost" id="upload-open" type="button">＋ Turnier hochladen</button>
+      </div>
+      <p class="lead">Alle Clubturniere mit Gesamtergebnis, Boardzetteln, Privatscores und Verteilungen.</p>
+      <div class="erg-filter">
+        <input type="search" id="erg-search" placeholder="Name oder Turnier suchen …" autocomplete="off">
+        <div class="seg" id="erg-years"></div>
+      </div>
+      <p class="muted" id="erg-count" style="font-size:.88rem;margin-top:10px"></p>
+      <div id="results"></div>
+    </div>
+    <div id="erg-detail" hidden>
+      <p><a href="#ergebnisse" class="back">← Alle Ergebnisse</a></p>
+      <div class="label" id="erg-date" style="margin-top:22px"></div>
+      <h1 id="erg-title" style="margin-bottom:18px"></h1>
+      <div class="subtabs" id="erg-tabs"></div>
+      <div id="erg-body"></div>
+    </div>
+    <dialog class="up" id="upload-dialog">
+      <button class="up-close" type="button" aria-label="Schließen">×</button>
+      <h2>Turnier hochladen</h2>
+      <p class="muted" style="font-size:.9rem;margin:0">Den HTML-Export aus RuderSyv wählen – den ganzen Ordner, eine ZIP-Datei oder die einzelnen Seiten (Ergebnis, Boardzettel, Privatscores, Verteilungen).</p>
+      <div class="up-drop">
+        Dateien hierher ziehen oder<br>
+        <label>Dateien / ZIP wählen<input type="file" id="up-files" multiple accept=".html,.htm,.zip"></label>
+        &nbsp;·&nbsp;
+        <label>Ordner wählen<input type="file" id="up-folder" webkitdirectory></label>
+      </div>
+      <div class="up-preview" hidden></div>
+      <label class="up-field">Upload-Passwort<input type="password" id="up-pw" autocomplete="current-password"></label>
+      <p class="up-msg" hidden></p>
+      <button class="btn" id="up-send" type="button" disabled>Hochladen</button>
+    </dialog>
+  </section>
+
+  <!-- POKAL -->
+  <section class="page" id="pokal">
+    <div class="label">Acol-BC Pokal</div>
+    <h1>Acol Bridge Club – Pokal 2024-2025</h1>
+    <p class="lead">Der Acol-Club-Pokal wurde in der Mitgliederversammlung 2023 ins Leben gerufen und soll diejenigen Spieler belohnen, die regelmäßig und aktiv an den Clubturnieren teilnehmen.</p>
+    <p style="margin-top:18px"><a class="btn" href="http://www.acol-bridgeclub.de/content/AcolPokal.htm" target="_blank" rel="noopener">Aktueller Stand</a></p>
+    <p class="muted" style="margin-top:12px"><a href="http://www.acol-bridgeclub.de/content/AcolPokal20232024.htm" target="_blank" rel="noopener">Endergebnis 2023-2024</a> · <a href="http://www.acol-bridgeclub.de/content/SiegerPokal20232024.html" target="_blank" rel="noopener">Der Sieger 2023-2024</a></p>
+
+    <h2>Wie sind die Regeln?</h2>
+    <p class="muted">Gewertet werden die Clubpunkte, die ein Spieler oder eine Spielerin in einem Clubturnier oder auf Clubreisen erzielt (unabhängig davon, ob man Punktesammler im DBV ist). Voraussetzung ist nur die Mitgliedschaft im Acol-Bridgeclub als Erst- oder Zweitmitglied. Gewertet werden alle Turniere bis zur nächsten Mitgliederversammlung; das Turnier der darauffolgenden Mitgliederversammlung schließt die Saison ab und zählt dreifach (sofern genügend Spieler teilnehmen).</p>
+    <h2>Was gibt es zu gewinnen?</h2>
+    <p class="muted">Die Details stehen noch nicht fest – ob es nur für den Sieger oder die besten drei Preise gibt, ist noch offen. Lasst euch überraschen.</p>
+    <h2>Das Kleingedruckte</h2>
+    <ul class="list">
+      <li><span>Wertung</span><span>Einzelne Spieler, nicht Paare</span></li>
+      <li><span>Ziel</span><span>Möglichst viele Clubpunkte</span></li>
+      <li><span>Gleichstand 1</span><span>Mehr gespielte Turniere gewinnt</span></li>
+      <li><span>Gleichstand 2</span><span>Mehr verschiedene Spielpartner gewinnt</span></li>
+      <li><span>Gleichstand 3</span><span>Losentscheid</span></li>
+    </ul>
+  </section>
+
+  <!-- TAG DER OFFENEN TÜR -->
+  <section class="page" id="tag-der-offenen-tuer">
+    <div class="label">Für alle Bridge-Interessierten</div>
+    <h1>Tag der offenen Tür</h1>
+    <div class="event">
+      <div class="when">Samstag, 12.12.2026 · 10–19 Uhr</div>
+      <div class="muted">Wagenbauerstraße 14, 81677 München</div>
+    </div>
+    <p class="lead">Alle Menschen, die Interesse an Bridge haben oder haben würden, sind herzlich willkommen. Eine Anmeldung ist nicht erforderlich.</p>
+    <p class="muted" style="margin-top:20px">Vorstand: Aurel Barber · Handy <a href="tel:+491728189490">0172 8189490</a></p>
+  </section>
+
+  <!-- RAUMVERMIETUNG -->
+  <section class="page" id="raumvermietung">
+    <div class="label">Veranstaltungen</div>
+    <h1>Raumvermietung</h1>
+    <p class="lead">Sie suchen Räume für eine Veranstaltung? Sprechen Sie uns an.</p>
+    <ul class="list" style="margin-top:24px">
+      <li><span>Telefon</span><a href="tel:+491728189490">0172 81 89 490</a></li>
+      <li><span>E-Mail</span><span><a href="mailto:info@acol-bridgeclub.de">info@acol-bridgeclub.de</a><br><a href="mailto:aurel.barber@acol-bridgeclub.de">aurel.barber@acol-bridgeclub.de</a></span></li>
+    </ul>
+  </section>
+
+  <!-- BILDER -->
+  <section class="page" id="bilder">
+    <div class="label">Galerie</div>
+    <h1>Bilder</h1>
+    <p class="lead">Hier folgen in Kürze Bilder aus dem Clubleben.</p>
+  </section>
+
+  <!-- IMPRESSUM -->
+  <section class="page" id="impressum">
+    <h1>Impressum / Kontakt</h1>
+    <ul class="list">
+      <li><span>Betreiber</span><span>Acol Bridgeclub e.V.</span></li>
+      <li><span>Registergericht</span><span>München · Vereinsregisternummer VR 17505</span></li>
+      <li><span>E-Mail</span><a href="mailto:info@acol-bridgeclub.de">info@acol-bridgeclub.de</a></li>
+      <li><span>Telefon</span><span>0172 81 89 490</span></li>
+      <li><span>Bankverbindung</span><span>Volks- &amp; Raiffeisenbank Unterföhring<br>DE03 7009 3400 0000 3432 77</span></li>
+      <li><span>Inhaltlich verantwortlich</span><span>Aurel Barber</span></li>
+    </ul>
+    <h2>Haftungshinweis</h2>
+    <p class="muted">Mit Urteil vom 12. Mai 1998 (312 O 85/98, „Haftung für Links“) hat das Landgericht Hamburg entschieden, dass man durch das Setzen eines Links die Inhalte der gelinkten Seite ggf. mitzuverantworten hat. Dies kann nur dadurch verhindert werden, dass man sich ausdrücklich von diesen Inhalten distanziert. Hiermit distanzieren wir uns ausdrücklich von den verlinkten Seiten.</p>
+    <h2>Urheberrecht</h2>
+    <p class="muted">Alle veröffentlichten Beiträge und das gesamte Bildmaterial genießen urheberrechtlichen Schutz. Artikel und Bildmaterialien, sofern sie unter den urheberrechtlichen Schutz des ACOL-Bridgeclub e.V. fallen, können nur mit unserer Genehmigung übernommen oder veröffentlicht werden. Das gilt für alle Medien.</p>
+    <p class="muted" style="margin-top:16px">Vorstand: Aurel Barber</p>
+  </section>
+
+  <footer>
+    <span>© ACOL Bridgeclub e.V. München</span>
+    <span>Wagenbauerstraße 14, 81677 München</span>
+    <a href="#impressum">Impressum</a>
+  </footer>
+</main>
+
+<script src="ergebnisse/daten.js"></script>
+<script>
+// ---------- Ergebnisse ----------
+const ERG = window.ERGEBNISSE || [];
+const MONATE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = d => { const [y,m,t] = d.split('-'); return `${t}.${m}.${y}`; };
+const wt = d => WT[new Date(d + 'T12:00').getDay()];
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+const players = t => t.sections.flatMap(s => s.rows.map(r => r[s.columns.indexOf('Paar')] || r[s.columns.indexOf('Team')] || '')).join(' ');
+ERG.forEach(t => t._search = norm(t.title + ' ' + fmt(t.date) + ' ' + players(t)));
+const years = [...new Set(ERG.map(t => t.date.slice(0,4)))];
+let year = years[0], query = '';
+
+document.getElementById('erg-years').innerHTML = years.map(y => `<button data-y="${y}">${y}</button>`).join('') + '<button data-y="">Alle</button>';
+document.getElementById('erg-years').addEventListener('click', e => { if (e.target.dataset.y === undefined) return; year = e.target.dataset.y; renderList(); });
+document.getElementById('erg-search').addEventListener('input', e => { query = e.target.value.trim(); renderList(); });
+
+function winners(t) {
+  return t.sections.map(s => { const r = s.rows[0]; if (!r) return ''; const i = s.columns.indexOf('Paar') >= 0 ? s.columns.indexOf('Paar') : s.columns.indexOf('Team'); return r[i] || ''; }).filter(Boolean);
+}
+function renderList() {
+  document.querySelectorAll('#erg-years button').forEach(b => b.classList.toggle('on', b.dataset.y === year));
+  const q = norm(query);
+  const list = ERG.filter(t => (!year || t.date.startsWith(year)) && (!q || t._search.includes(q)));
+  document.getElementById('erg-count').textContent = `${list.length} Turnier${list.length === 1 ? '' : 'e'}`;
+  const groups = {};
+  list.forEach(t => (groups[t.date.slice(0,7)] = groups[t.date.slice(0,7)] || []).push(t));
+  const hl = txt => { if (!q) return esc(txt); const i = norm(txt).indexOf(q); return i < 0 ? esc(txt) : esc(txt.slice(0,i)) + '<mark>' + esc(txt.slice(i, i + q.length)) + '</mark>' + esc(txt.slice(i + q.length)); };
+  document.getElementById('results').innerHTML = Object.entries(groups).map(([k, ts]) => {
+    const [y, m] = k.split('-');
+    return `<h2>${MONATE[+m-1]} ${y}</h2><ul class="results">` + ts.map(t => {
+      const w = winners(t);
+      const who = q ? t.sections.flatMap(s => s.rows.map(r => r[s.columns.indexOf('Paar')] || '')).find(p => norm(p).includes(q)) : null;
+      const right = who ? hl(who) : (w.length ? 'Sieger: ' + esc(w.join(' · ')) : '');
+      return `<li><a href="#ergebnisse/${t.date}"><span class="dt"><span>${wt(t.date)}</span>${fmt(t.date)}</span><span>${hl(t.title)}</span><span class="win">${right}</span></a></li>`;
+    }).join('') + '</ul>';
+  }).join('') || '<p class="muted" style="margin-top:20px">Keine Turniere gefunden.</p>';
+}
+
+const TAB_NAMES = { gesamt: 'Gesamtergebnis', Boardzettel: 'Boardzettel', Privatscores: 'Privatscores', Verteilungen: 'Verteilungen' };
+function renderDetail(date, tab) {
+  const t = ERG.find(x => x.date === date);
+  if (!t) { location.hash = '#ergebnisse'; return; }
+  tab = tab && t.pages.includes(tab) ? tab : 'gesamt';
+  document.getElementById('erg-date').textContent = `${wt(t.date)}, ${fmt(t.date)}`;
+  document.getElementById('erg-title').textContent = t.title;
+  document.getElementById('erg-tabs').innerHTML = ['gesamt', ...t.pages].map(p =>
+    `<a href="#ergebnisse/${t.date}${p === 'gesamt' ? '' : '/' + p}" class="${p === tab ? 'on' : ''}">${TAB_NAMES[p]}</a>`).join('');
+  const body = document.getElementById('erg-body');
+  if (tab !== 'gesamt') { body.innerHTML = `<iframe class="frame" sandbox="allow-same-origin" src="ergebnisse/${t.date}/${tab}.html" title="${TAB_NAMES[tab]}"></iframe>`; return; }
+  const num = c => !['Paar', 'Team'].includes(c);
+  const opt = c => ['Nr.', 'IMP/B', '#'].includes(c);
+  body.innerHTML = t.sections.map(s => `<table class="erg">${t.sections.length > 1 || s.heading !== 'Ergebnis' ? `<caption>${esc(s.heading)}</caption>` : ''}
+    <thead><tr>${s.columns.map((c, i) => `<th class="${i > 0 && num(c) ? 'n' : ''} ${opt(c) ? 'opt' : ''}">${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${s.rows.map((r, ri) => `<tr class="${ri < 3 ? 'top' : ''}">${r.map((v, i) => { const c = s.columns[i] || ''; const cls = i === 0 ? 'rang' : (c === 'Paar' || c === 'Team') ? 'paar' : 'n'; return `<td class="${cls} ${opt(c) ? 'opt' : ''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`).join('')
+    + t.notes.map(n => `<p class="muted" style="font-size:.88rem">${esc(n)}</p>`).join('');
+}
+
+// ---------- Tabs ----------
+function show() {
+  const parts = (location.hash || '#startseite').slice(1).split('/');
+  const id = parts[0];
+  const el = document.getElementById(id);
+  const page = el && el.classList.contains('page') ? id : 'startseite';
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === page));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + page));
+  document.getElementById('sidebar').classList.remove('open');
+  if (page === 'ergebnisse') {
+    const detail = !!parts[1];
+    document.getElementById('erg-list').hidden = detail;
+    document.getElementById('erg-detail').hidden = !detail;
+    detail ? renderDetail(parts[1], parts[2]) : renderList();
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', show);
+show();
+</script>
+<script src="ergebnisse/upload.js"></script>
+</body>
+</html>

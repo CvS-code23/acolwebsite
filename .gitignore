@@ -1,0 +1,7 @@
+# Upload-Passwort (Hash) – nur lokal und auf dem Server, nie ins öffentliche Repo
+admin/config.php
+ergebnisse/.upload.lock
+ergebnisse/daten.js.tmp
+.DS_Store
+.claude/
+__pycache__/

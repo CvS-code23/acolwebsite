@@ -1,0 +1,5 @@
+Options -Indexes
+# Versteckte Dateien (z. B. Sperrdateien) nicht ausliefern
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>

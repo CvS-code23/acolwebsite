@@ -1,0 +1,7 @@
+# Interne Dateien des Admin-Bereichs nicht ausliefern
+<FilesMatch "^(lib\.php|config\.php|config\.example\.php)$|^\.">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

@@ -1,8 +1,7 @@
-// Upload eines Turniers (RuderSyv-HTML-Export) direkt aus der Website.
-// Liest die Seiten im Browser, zeigt eine Vorschau und schickt sie an admin/upload.php.
+// Liest den HTML-Export aus RuderSyv im Browser (gleiche Logik wie tools/ergebnisse_konvertieren.py).
+// Wird vom Admin-Bereich benutzt: window.RuderSyv.sammeln(files) -> { dateien, eintrag }
 (function () {
   const SEITEN = ['Ergebnis', 'Boardzettel', 'Privatscores', 'Verteilungen'];
-  const UPLOAD_URL = 'admin/upload.php';
 
   // ---------- Ergebnis.html lesen (gleiche Logik wie tools/ergebnisse_konvertieren.py) ----------
   const clean = t => t.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -101,83 +100,6 @@
   }
 
   // Für Tests von außen erreichbar
-  window.TurnierUpload = { parseErgebnis, splitTitle, eintragAus, zipDateien, sammeln };
+  window.RuderSyv = { parseErgebnis, splitTitle, eintragAus, zipDateien, sammeln };
 
-  // ---------- Dialog ----------
-  const dlg = document.getElementById('upload-dialog');
-  if (!dlg) return;
-  const $ = s => dlg.querySelector(s);
-  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fmt = d => d.split('-').reverse().join('.');
-  let auswahl = null;
-
-  function meldung(text, art) { const m = $('.up-msg'); m.className = 'up-msg ' + (art || ''); m.innerHTML = text; m.hidden = !text; }
-  function zuruecksetzen() {
-    auswahl = null; $('.up-preview').hidden = true; $('#up-send').disabled = true; meldung('');
-    $('#up-files').value = ''; $('#up-folder').value = '';
-  }
-
-  async function waehlen(liste) {
-    const files = [...liste];   // vor dem Zurücksetzen kopieren – die FileList des Feldes wird sonst mit geleert
-    zuruecksetzen();
-    if (!files.length) return;
-    try {
-      auswahl = await sammeln(files);
-      const e = auswahl.eintrag;
-      const vorhanden = (window.ERGEBNISSE || []).some(t => t.date === e.date);
-      const sieger = e.sections.map(s => { const i = Math.max(s.columns.indexOf('Paar'), s.columns.indexOf('Team')); return s.rows[0] && s.rows[0][i]; }).filter(Boolean);
-      const paare = e.sections.reduce((n, s) => n + s.rows.length, 0);
-      $('.up-preview').innerHTML = `
-        <div class="up-date">${fmt(e.date)}</div>
-        <div class="up-title">${esc(e.title)}</div>
-        <div class="muted">${paare} Paare · Sieger: ${esc(sieger.join(' · ') || '–')}</div>
-        <div class="up-pages">${SEITEN.map(s => `<span class="${auswahl.dateien[s] ? 'ok' : 'no'}">${auswahl.dateien[s] ? '✓' : '–'} ${s}</span>`).join('')}</div>
-        ${vorhanden ? '<p class="up-warn">Für dieses Datum gibt es schon ein Ergebnis. Beim Hochladen wird nachgefragt, ob es ersetzt werden soll.</p>' : ''}`;
-      $('.up-preview').hidden = false;
-      $('#up-send').disabled = false;
-    } catch (err) { meldung(esc(err.message), 'err'); }
-  }
-
-  async function senden(ueberschreiben) {
-    const pw = $('#up-pw').value;
-    if (!pw) { meldung('Bitte das Upload-Passwort eingeben.', 'err'); $('#up-pw').focus(); return; }
-    const fd = new FormData();
-    fd.append('passwort', pw);
-    fd.append('eintrag', JSON.stringify(auswahl.eintrag));
-    if (ueberschreiben) fd.append('ueberschreiben', '1');
-    for (const [s, f] of Object.entries(auswahl.dateien)) fd.append(s, f, s + '.html');
-    $('#up-send').disabled = true; meldung('Wird hochgeladen …');
-    let res, data;
-    try {
-      res = await fetch(UPLOAD_URL, { method: 'POST', body: fd });
-      data = await res.json();
-    } catch (err) {
-      $('#up-send').disabled = false;
-      meldung(location.protocol === 'file:' || (res && res.status === 404) || (res && res.status === 501)
-        ? 'Der Upload funktioniert nur auf dem Webserver (mit PHP), nicht in der lokalen Vorschau.'
-        : 'Der Server hat nicht wie erwartet geantwortet. Bitte später noch einmal versuchen.', 'err');
-      return;
-    }
-    if (data.konflikt && !ueberschreiben) {
-      if (confirm(`${data.fehler}\n\nSoll es durch die neue Datei ersetzt werden (z. B. nach einer Korrektur)?`)) return senden(true);
-      $('#up-send').disabled = false; meldung('Nicht hochgeladen – das vorhandene Ergebnis bleibt.', ''); return;
-    }
-    if (!data.ok) { $('#up-send').disabled = false; meldung(esc(data.fehler || 'Unbekannter Fehler.'), 'err'); return; }
-    const ziel = `#ergebnisse/${data.datum}`;
-    meldung(data.unveraendert
-      ? `Dieses Turnier ist schon genau so online. <a href="${ziel}">Ansehen</a>`
-      : `Hochgeladen: ${esc(data.titel)}, ${fmt(data.datum)}. Die Seite wird neu geladen …`, 'ok');
-    if (!data.unveraendert) setTimeout(() => { location.hash = ziel; location.reload(); }, 1200);
-  }
-
-  document.getElementById('upload-open').addEventListener('click', () => { zuruecksetzen(); dlg.showModal(); });
-  $('.up-close').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  $('#up-files').addEventListener('change', e => waehlen(e.target.files));
-  $('#up-folder').addEventListener('change', e => waehlen(e.target.files));
-  const zone = $('.up-drop');
-  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
-  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
-  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); waehlen(e.dataTransfer.files); });
-  $('#up-send').addEventListener('click', () => auswahl && senden(false));
 })();

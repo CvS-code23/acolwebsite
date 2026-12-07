@@ -5,3 +5,6 @@ ergebnisse/daten.js.tmp
 .DS_Store
 .claude/
 __pycache__/
+admin/.versuche.json
+admin/.schreiben.lock
+*.tmp*

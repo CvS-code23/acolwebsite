@@ -156,32 +156,6 @@ table.erg tr.top td{background:#f7f8fd}
   table.erg .opt{display:none}
   .list li{grid-template-columns:1fr;gap:2px}
 }
-/* Upload */
-.erg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.btn-ghost{font:inherit;font-size:.88rem;font-weight:600;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;cursor:pointer}
-.btn-ghost:hover{border-color:var(--blue)}
-dialog.up{margin:auto;border:0;border-radius:12px;padding:28px;width:min(520px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,40,.25)}
-dialog.up::backdrop{background:rgba(0,0,40,.35)}
-dialog.up h2{margin:0 0 6px}
-.up-close{position:absolute;top:14px;right:16px;background:none;border:0;font-size:1.4rem;color:var(--muted);cursor:pointer}
-.up-drop{border:1.5px dashed #c9cdea;border-radius:var(--r);padding:22px;text-align:center;margin:18px 0 14px;color:var(--muted);font-size:.92rem}
-.up-drop.over{border-color:var(--blue);background:var(--blue-soft)}
-.up-drop label{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline}
-.up-drop input{display:none}
-.up-preview{background:var(--blue-soft);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;font-size:.92rem}
-.up-date{font-weight:700;color:var(--blue)}
-.up-title{font-weight:600;margin:2px 0}
-.up-pages{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.85rem}
-.up-pages .no{color:var(--muted)}
-.up-warn{margin:10px 0 0;font-size:.85rem;color:#8a5a00}
-.up-field{display:block;font-size:.88rem;font-weight:600;margin-bottom:14px}
-.up-field input{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r)}
-.up-field input:focus{outline:none;border-color:var(--blue)}
-.up-msg{font-size:.9rem;margin:0 0 14px}
-.up-msg.err{color:#b00020}
-.up-msg.ok{color:#0a6b2e}
-dialog.up .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
-dialog.up .btn:disabled{opacity:.4;cursor:default}
 /* Galerie */
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:28px}
 .gallery figure{margin:0}
@@ -467,11 +441,8 @@ dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border
   <!-- ERGEBNISSE -->
   <section class="page" id="ergebnisse">
     <div id="erg-list">
-      <div class="erg-head">
-        <div><div class="label">Clubturniere</div>
-        <h1>Ergebnisse</h1></div>
-        <button class="btn-ghost" id="upload-open" type="button">＋ Turnier hochladen</button>
-      </div>
+      <div class="label">Clubturniere</div>
+      <h1>Ergebnisse</h1>
       <p class="lead">Alle Clubturniere mit Gesamtergebnis, Boardzetteln, Privatscores und Verteilungen.</p>
       <div class="erg-filter">
         <input type="search" id="erg-search" placeholder="Name oder Turnier suchen …" autocomplete="off">
@@ -487,21 +458,6 @@ dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border
       <div class="subtabs" id="erg-tabs"></div>
       <div id="erg-body"></div>
     </div>
-    <dialog class="up" id="upload-dialog">
-      <button class="up-close" type="button" aria-label="Schließen">×</button>
-      <h2>Turnier hochladen</h2>
-      <p class="muted" style="font-size:.9rem;margin:0">Den HTML-Export aus RuderSyv wählen – den ganzen Ordner, eine ZIP-Datei oder die einzelnen Seiten (Ergebnis, Boardzettel, Privatscores, Verteilungen).</p>
-      <div class="up-drop">
-        Dateien hierher ziehen oder<br>
-        <label>Dateien / ZIP wählen<input type="file" id="up-files" multiple accept=".html,.htm,.zip"></label>
-        &nbsp;·&nbsp;
-        <label>Ordner wählen<input type="file" id="up-folder" webkitdirectory></label>
-      </div>
-      <div class="up-preview" hidden></div>
-      <label class="up-field">Upload-Passwort<input type="password" id="up-pw" autocomplete="current-password"></label>
-      <p class="up-msg" hidden></p>
-      <button class="btn" id="up-send" type="button" disabled>Hochladen</button>
-    </dialog>
   </section>
 
   <!-- POKAL -->
@@ -554,12 +510,8 @@ dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border
     <div class="label">Galerie</div>
     <h1>Bilder</h1>
     <p class="lead">Eindrücke aus unseren Clubräumen in der Wagenbauerstraße 14.</p>
-    <div class="gallery">
-      <figure><button type="button" data-full="assets/galerie/clubraeume-1.jpg"><img src="assets/galerie/clubraeume-1.jpg" alt="Blick durch die Schaufenster in die beleuchteten Clubräume am Abend" loading="lazy"></button>
-        <figcaption>Unsere Clubräume am Abend</figcaption></figure>
-      <figure><button type="button" data-full="assets/galerie/clubraeume-2.jpg"><img src="assets/galerie/clubraeume-2.jpg" alt="Eingang des Clubs mit Aufsteller zum Tag der offenen Tür" loading="lazy"></button>
-        <figcaption>Eingang mit Aufsteller zum Tag der offenen Tür</figcaption></figure>
-    </div>
+    <div class="gallery" id="gallery"></div>
+    <p class="muted" id="gallery-leer" hidden>Hier folgen in Kürze Bilder aus dem Clubleben.</p>
     <dialog class="lightbox" id="lightbox"><button type="button" aria-label="Schließen">×</button><img alt=""><p></p></dialog>
   </section>
 
@@ -589,6 +541,7 @@ dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border
 </main>
 
 <script src="ergebnisse/daten.js"></script>
+<script src="bilder/galerie.js"></script>
 <script>
 // ---------- Ergebnisse ----------
 const ERG = window.ERGEBNISSE || [];
@@ -649,13 +602,19 @@ function renderDetail(date, tab) {
 }
 
 // ---------- Galerie ----------
+const GAL = window.GALERIE || [];
+document.getElementById('gallery').innerHTML = GAL.map((b, i) =>
+  `<figure><button type="button" data-i="${i}"><img src="${esc(b.klein || b.datei)}" alt="${esc(b.titel || 'Foto aus dem Club')}" loading="lazy"></button>${b.titel ? `<figcaption>${esc(b.titel)}</figcaption>` : ''}</figure>`).join('');
+document.getElementById('gallery-leer').hidden = GAL.length > 0;
 const lb = document.getElementById('lightbox');
-document.querySelectorAll('.gallery button').forEach(b => b.addEventListener('click', () => {
-  lb.querySelector('img').src = b.dataset.full;
-  lb.querySelector('img').alt = b.querySelector('img').alt;
-  lb.querySelector('p').textContent = b.closest('figure').querySelector('figcaption').textContent;
+document.getElementById('gallery').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-i]'); if (!btn) return;
+  const b = GAL[+btn.dataset.i];
+  lb.querySelector('img').src = b.datei;
+  lb.querySelector('img').alt = b.titel || '';
+  lb.querySelector('p').textContent = b.titel || '';
   lb.showModal();
-}));
+});
 lb.addEventListener('click', () => lb.close());
 
 // ---------- Tabs ----------
@@ -678,6 +637,5 @@ function show() {
 window.addEventListener('hashchange', show);
 show();
 </script>
-<script src="ergebnisse/upload.js"></script>
 </body>
 </html>

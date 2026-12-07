@@ -182,6 +182,18 @@ dialog.up h2{margin:0 0 6px}
 .up-msg.ok{color:#0a6b2e}
 dialog.up .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
 dialog.up .btn:disabled{opacity:.4;cursor:default}
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:28px}
+.gallery figure{margin:0}
+.gallery button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r);overflow:hidden}
+.gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .3s}
+.gallery button:hover img{transform:scale(1.03)}
+.gallery figcaption{font-size:.88rem;color:var(--muted);margin-top:8px}
+dialog.lightbox{margin:auto;padding:0;border:0;background:transparent;max-width:94vw;max-height:94vh}
+dialog.lightbox::backdrop{background:rgba(0,0,30,.88)}
+dialog.lightbox img{display:block;max-width:94vw;max-height:86vh;border-radius:6px}
+dialog.lightbox p{color:#fff;font-size:.9rem;margin:10px 0 0;text-align:center}
+dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -541,7 +553,14 @@ dialog.up .btn:disabled{opacity:.4;cursor:default}
   <section class="page" id="bilder">
     <div class="label">Galerie</div>
     <h1>Bilder</h1>
-    <p class="lead">Hier folgen in Kürze Bilder aus dem Clubleben.</p>
+    <p class="lead">Eindrücke aus unseren Clubräumen in der Wagenbauerstraße 14.</p>
+    <div class="gallery">
+      <figure><button type="button" data-full="assets/galerie/clubraeume-1.jpg"><img src="assets/galerie/clubraeume-1.jpg" alt="Blick durch die Schaufenster in die beleuchteten Clubräume am Abend" loading="lazy"></button>
+        <figcaption>Unsere Clubräume am Abend</figcaption></figure>
+      <figure><button type="button" data-full="assets/galerie/clubraeume-2.jpg"><img src="assets/galerie/clubraeume-2.jpg" alt="Eingang des Clubs mit Aufsteller zum Tag der offenen Tür" loading="lazy"></button>
+        <figcaption>Eingang mit Aufsteller zum Tag der offenen Tür</figcaption></figure>
+    </div>
+    <dialog class="lightbox" id="lightbox"><button type="button" aria-label="Schließen">×</button><img alt=""><p></p></dialog>
   </section>
 
   <!-- IMPRESSUM -->
@@ -628,6 +647,16 @@ function renderDetail(date, tab) {
     <tbody>${s.rows.map((r, ri) => `<tr class="${ri < 3 ? 'top' : ''}">${r.map((v, i) => { const c = s.columns[i] || ''; const cls = i === 0 ? 'rang' : (c === 'Paar' || c === 'Team') ? 'paar' : 'n'; return `<td class="${cls} ${opt(c) ? 'opt' : ''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`).join('')
     + t.notes.map(n => `<p class="muted" style="font-size:.88rem">${esc(n)}</p>`).join('');
 }
+
+// ---------- Galerie ----------
+const lb = document.getElementById('lightbox');
+document.querySelectorAll('.gallery button').forEach(b => b.addEventListener('click', () => {
+  lb.querySelector('img').src = b.dataset.full;
+  lb.querySelector('img').alt = b.querySelector('img').alt;
+  lb.querySelector('p').textContent = b.closest('figure').querySelector('figcaption').textContent;
+  lb.showModal();
+}));
+lb.addEventListener('click', () => lb.close());
 
 // ---------- Tabs ----------
 function show() {

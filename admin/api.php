@@ -220,6 +220,7 @@ case 'backup':
         }
     }
     $zip->close();
+    while (ob_get_level()) ob_end_clean();
     header('Content-Type: application/zip');
     header('Content-Disposition: attachment; filename="acol-inhalte-' . date('Y-m-d') . '.zip"');
     header('Content-Length: ' . filesize($tmp));
@@ -254,7 +255,6 @@ function bild_speichern($feld, $ziel, $maxSeite) {
         $img = @imagecreatefromstring(file_get_contents($f['tmp_name']));
         if (!$img) fehler('Das Bild konnte nicht gelesen werden.');
         imagejpeg($img, $ziel, 85);
-        imagedestroy($img);
     } else {
         // Ohne GD: nur JPEGs annehmen, die der Browser schon neu erzeugt hat (ohne Metadaten)
         if ($info[2] !== IMAGETYPE_JPEG) fehler('Auf diesem Server können nur JPEG-Bilder gespeichert werden.');

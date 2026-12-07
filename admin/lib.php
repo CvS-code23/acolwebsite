@@ -6,6 +6,11 @@
 
 if (!defined('ADMIN')) { http_response_code(403); exit; }
 
+// PHP-Warnungen nie in die Antwort schreiben (würden das JSON kaputt machen), nur ins Server-Log
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+ob_start();
+
 const SITZUNG_MINUTEN = 120;      // Abmeldung nach so viel Inaktivität
 const MAX_VERSUCHE    = 5;        // falsche Passwörter …
 const SPERRE_MINUTEN  = 15;       // … innerhalb dieser Zeit sperren die IP
@@ -27,6 +32,7 @@ define('HTTP_ERLAUBT', $HTTP_ERLAUBT);
 
 // ---------- Antworten ----------
 function antwort($daten, $status = 200) {
+    while (ob_get_level()) ob_end_clean();
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

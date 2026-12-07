@@ -10,3 +10,6 @@
  * Solange der Wert leer ist, ist der Upload abgeschaltet.
  */
 $PASSWORT_HASH = '';
+
+// Login ohne HTTPS erlauben? Nur im Notfall – das Passwort geht dann unverschlüsselt über die Leitung.
+$HTTP_ERLAUBT = false;

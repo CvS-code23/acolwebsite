@@ -1,6 +1,6 @@
 <?php
 /*
- * Schnittstelle für den Admin-Bereich (admin/index.html).
+ * Server-Schnittstelle für die Upload-Knöpfe der Website (upload.js).
  * Aufruf: api.php?aktion=<name>, Antworten als JSON (außer backup: ZIP-Datei).
  */
 define('ADMIN', true);

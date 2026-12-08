@@ -3,3 +3,9 @@ Options -Indexes
 <FilesMatch "^\.">
   Require all denied
 </FilesMatch>
+# Turnier- und Bilderlisten werden über den Upload geändert: immer beim Server nachfragen
+<FilesMatch "^(daten|galerie)\.js$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+  </IfModule>
+</FilesMatch>

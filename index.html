@@ -196,11 +196,15 @@ dialog.up h2{margin:0 0 6px}
 .up-msg{font-size:.9rem;margin:0 0 14px}
 .up-msg.err{color:#b00020}
 .up-msg.ok{color:#0a6b2e}
+.lb-aktion{text-align:center;margin-top:12px}
+.lb-weg{font:inherit;font-size:.85rem;font-weight:600;color:#fff;background:rgba(176,0,32,.85);border:0;border-radius:var(--r);padding:8px 14px;cursor:pointer}
+.lb-weg:hover{background:#b00020}
+.lb-weg[hidden]{display:none}
 dialog.lightbox{margin:auto;padding:0;border:0;background:transparent;max-width:94vw;max-height:94vh}
 dialog.lightbox::backdrop{background:rgba(0,0,30,.88)}
-dialog.lightbox img{display:block;max-width:94vw;max-height:86vh;border-radius:6px}
+dialog.lightbox img{display:block;max-width:94vw;max-height:78vh;border-radius:6px}
 dialog.lightbox p{color:#fff;font-size:.9rem;margin:10px 0 0;text-align:center}
-dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer}
+dialog.lightbox > button{position:fixed;top:14px;right:20px;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -578,7 +582,7 @@ dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border
       <p class="up-msg" hidden></p>
       <button class="btn up-send" type="button" disabled>Foto hochladen</button>
     </dialog>
-    <dialog class="lightbox" id="lightbox"><button type="button" aria-label="Schließen">×</button><img alt=""><p></p></dialog>
+    <dialog class="lightbox" id="lightbox"><button type="button" aria-label="Schließen">×</button><img alt=""><p></p><div class="lb-aktion"><button type="button" class="lb-weg" hidden>Foto löschen</button></div></dialog>
   </section>
 
   <!-- IMPRESSUM -->
@@ -681,6 +685,7 @@ document.getElementById('gallery').addEventListener('click', e => {
   lb.querySelector('img').src = b.datei;
   lb.querySelector('img').alt = b.titel || '';
   lb.querySelector('p').textContent = b.titel || '';
+  lb.dataset.id = b.id;
   lb.showModal();
 });
 lb.addEventListener('click', () => lb.close());

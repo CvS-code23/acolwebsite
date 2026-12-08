@@ -7,6 +7,10 @@
   const fmt = d => d.split('-').reverse().join('.');
   let csrf = '', status = null;
 
+  // Merkt sich (nur in diesem Browser-Tab), ob jemand zum Hochladen angemeldet ist – dann gibt es „Foto löschen“
+  const merken = an => { try { an ? sessionStorage.setItem('acol-upload', '1') : sessionStorage.removeItem('acol-upload'); } catch {} };
+  const gemerkt = () => { try { return sessionStorage.getItem('acol-upload') === '1'; } catch { return false; } };
+
   // ---------- Server ----------
   async function api(aktion, daten) {
     const opt = { credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf } };
@@ -20,12 +24,13 @@
     let json;
     try { json = await res.json(); }
     catch { throw new Error('Hochladen geht nur, wenn die Website über einen Server mit PHP läuft.'); }
-    if (json.abgemeldet) status = null;
+    if (json.abgemeldet) { status = null; merken(false); }
     return json;
   }
   async function statusHolen() {
     status = await api('status');
     csrf = status.csrf;
+    merken(status.angemeldet);
     return status;
   }
   function meldung(el, text, art) { el.className = 'up-msg ' + (art || ''); el.innerHTML = text; el.hidden = !text; }
@@ -51,7 +56,7 @@
     if (!pw.value) { $('.up-field', dlg).hidden = false; meldung(msg, 'Bitte das Upload-Passwort eingeben.', 'err'); pw.focus(); return false; }
     const r = await api('login', { passwort: pw.value });
     if (!r.ok) { meldung(msg, esc(r.fehler), 'err'); pw.select(); return false; }
-    csrf = r.csrf; status.angemeldet = true; pw.value = ''; $('.up-field', dlg).hidden = true;
+    csrf = r.csrf; status.angemeldet = true; merken(true); pw.value = ''; $('.up-field', dlg).hidden = true;
     return true;
   }
   function ablage(dlg, fn) {
@@ -183,6 +188,26 @@
   ablage(dB, fotosWaehlen);
   $('.up-send', dB).addEventListener('click', () => fotos.length && fotosSenden());
   schliessbar(dB);
+
+  // ================= Foto löschen (in der Vergrößerung) =================
+  const lb = $('#lightbox'), weg = $('.lb-weg', lb);
+  $('#gallery').addEventListener('click', e => { if (e.target.closest('button[data-i]')) weg.hidden = !gemerkt(); });
+  weg.addEventListener('click', async e => {
+    e.stopPropagation();
+    const titel = lb.querySelector('p').textContent;
+    if (!confirm(`Dieses Foto${titel ? ` („${titel}“)` : ''} wirklich löschen?\n\nEs verschwindet sofort von der Website.`)) return;
+    weg.disabled = true;
+    try {
+      if (!status) await statusHolen();
+      const r = await api('bild_loeschen', { id: lb.dataset.id });
+      if (r.abgemeldet) throw new Error('Die Anmeldung ist abgelaufen. Bitte über „Fotos hinzufügen“ neu anmelden.');
+      if (!r.ok) throw new Error(r.fehler);
+      lb.close(); neuLaden('#bilder');
+    } catch (err) { alert(err.message); weg.hidden = !gemerkt(); }
+    finally { weg.disabled = false; }
+  });
+  // Beim Arbeiten am eigenen Rechner gleich nachsehen, ob man angemeldet ist (z. B. ohne Passwort)
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) statusHolen().catch(() => {});
 
   // Enter im Passwortfeld = Hochladen
   document.querySelectorAll('dialog.up .up-field input').forEach(i => i.addEventListener('keydown', e => {

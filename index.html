@@ -190,6 +190,7 @@ dialog.lightbox button{position:fixed;top:14px;right:20px;background:none;border
     <a href="#raumvermietung">Raumvermietung</a>
     <a href="#bilder">Bilder</a>
     <a href="#impressum">Impressum</a>
+    <a href="admin/" id="nav-admin" style="display:none">Admin</a>
   </nav>
   <div class="side-foot">Wagenbauerstraße 14<br>81677 München<br><a href="tel:+491728189490">0172 81 89 490</a></div>
 </aside>
@@ -635,6 +636,8 @@ function show() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', show);
+// Admin-Link nur beim lokalen Arbeiten zeigen
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) document.getElementById('nav-admin').style.display = '';
 show();
 </script>
 </body>

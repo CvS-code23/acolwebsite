@@ -26,9 +26,11 @@ const DETAILS = ['Boardzettel', 'Privatscores', 'Verteilungen'];
 // ---------- Konfiguration ----------
 $PASSWORT_HASH = '';
 $HTTP_ERLAUBT = false;   // nur auf ausdrücklichen Wunsch: Login ohne HTTPS
+$LOKAL_OHNE_PASSWORT = false;   // nur zum Arbeiten am eigenen Rechner: Aufruf über localhost ohne Anmeldung
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
 define('PASSWORT_HASH', $PASSWORT_HASH);
 define('HTTP_ERLAUBT', $HTTP_ERLAUBT);
+define('LOKAL_OHNE_PASSWORT', $LOKAL_OHNE_PASSWORT === true);
 
 // ---------- Antworten ----------
 function antwort($daten, $status = 200) {
@@ -50,6 +52,8 @@ function ist_lokal() {
     return in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 }
 function verbindung_ok() { return ist_https() || ist_lokal() || HTTP_ERLAUBT; }
+// Lokaler Modus: nur wenn in config.php eingeschaltet UND der Aufruf vom eigenen Rechner kommt
+function ohne_passwort() { return LOKAL_OHNE_PASSWORT && ist_lokal(); }
 
 // ---------- Sitzung ----------
 function sitzung_starten() {
@@ -68,6 +72,7 @@ function sitzung_starten() {
         session_regenerate_id(true);
     }
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    if (ohne_passwort()) $_SESSION['angemeldet'] = true;
     if (!empty($_SESSION['angemeldet'])) $_SESSION['zuletzt'] = time();
 }
 function angemeldet() { return !empty($_SESSION['angemeldet']); }

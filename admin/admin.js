@@ -32,6 +32,8 @@
     $('#w-https').hidden = s.verbindung_ok;
     $('#w-http').hidden = s.https || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     $('#f-login').hidden = !s.eingerichtet || !s.verbindung_ok;
+    $('#b-logout').hidden = !!s.ohne_passwort;
+    $('#w-lokal').hidden = !s.ohne_passwort;
     s.angemeldet ? zeigeApp() : zeigeLogin();
   }
   function zeigeLogin() { $('#v-app').hidden = true; $('#v-login').hidden = false; $('#pw').focus(); }

@@ -20,7 +20,8 @@ if ($aktion === 'status') {
         'ok' => true,
         'angemeldet' => angemeldet(),
         'csrf' => $_SESSION['csrf'],
-        'eingerichtet' => PASSWORT_HASH !== '',
+        'eingerichtet' => PASSWORT_HASH !== '' || ohne_passwort(),
+        'ohne_passwort' => ohne_passwort(),
         'verbindung_ok' => verbindung_ok(),
         'https' => ist_https(),
     ]);

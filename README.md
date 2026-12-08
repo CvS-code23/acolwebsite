@@ -28,12 +28,11 @@ Schutz: ein gemeinsames Passwort, Sitzung mit `HttpOnly`/`SameSite=Strict`-Cooki
 
 ### Einrichten
 
-1. Passwort-Hash erzeugen und Konfiguration anlegen:
+1. Passwort setzen (im Website-Ordner ausführen):
    ```bash
-   cp admin/config.example.php admin/config.php
-   php -r 'echo password_hash("EUER-PASSWORT", PASSWORD_DEFAULT), "\n";'
+   php tools/admin_passwort.php
    ```
-   Den Hash in `admin/config.php` eintragen. Die Datei ist in `.gitignore` und gehört nur auf den Server.
+   Fragt das Passwort verdeckt ab und schreibt den Hash in `admin/config.php` (wird bei Bedarf aus `config.example.php` angelegt). Die Datei ist in `.gitignore` und gehört nur auf den Server.
 2. **HTTPS einrichten** (SSL-Zertifikat beim Webhoster). Ohne HTTPS verweigert der Admin-Bereich die Anmeldung, außer bei Aufruf von `localhost`. Notfalls lässt sich das mit `$HTTP_ERLAUBT = true;` in `config.php` abschalten – dann geht das Passwort aber unverschlüsselt über die Leitung.
 3. Der Webserver muss in `ergebnisse/`, `ergebnisse-raw/`, `bilder/` und `admin/` schreiben dürfen.
 
@@ -49,7 +48,9 @@ Beim erneuten Hochladen der Website **nur Code-Dateien** übertragen. Die Inhalt
 php -S localhost:8766
 ```
 
-Dann http://localhost:8766 (Website) bzw. http://localhost:8766/admin/ öffnen. Ohne PHP geht auch `python3 -m http.server 8765` – dann aber ohne Admin-Bereich.
+Dann http://localhost:8766 (Website) bzw. http://localhost:8766/admin/ öffnen. Bei Aufruf über localhost zeigt die Seitenleiste zusätzlich einen Link „Admin“.
+
+Zum Arbeiten ohne Passwort in `admin/config.php` `$LOKAL_OHNE_PASSWORT = true;` setzen. Das wirkt nur bei Zugriff vom eigenen Rechner (127.0.0.1/::1) – auf dem Webserver trotzdem nie einschalten. Ohne PHP geht auch `python3 -m http.server 8765` – dann aber ohne Admin-Bereich.
 
 ## Ergebnisse ohne Admin-Bereich
 

@@ -13,3 +13,7 @@ $PASSWORT_HASH = '';
 
 // Login ohne HTTPS erlauben? Nur im Notfall – das Passwort geht dann unverschlüsselt über die Leitung.
 $HTTP_ERLAUBT = false;
+
+// Nur auf dem eigenen Rechner: Aufruf über http://localhost ohne Passwort.
+// Wirkt nur bei Zugriff von 127.0.0.1/::1. Auf dem Webserver NIE einschalten.
+$LOKAL_OHNE_PASSWORT = false;

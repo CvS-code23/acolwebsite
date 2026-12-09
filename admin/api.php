@@ -1,6 +1,6 @@
 <?php
 /*
- * Server-Schnittstelle für die Upload-Knöpfe der Website (upload.js).
+ * Server-Schnittstelle für die Upload- und Bearbeiten-Knöpfe der Website (upload.js).
  * Aufruf: api.php?aktion=<name>, Antworten als JSON (außer backup: ZIP-Datei).
  */
 define('ADMIN', true);
@@ -206,13 +206,78 @@ case 'bild_loeschen':
     }
     antwort(['ok' => true, 'bilder' => $alle]);
 
+// ================= Aktuelles =================
+case 'beitrag_speichern':
+    if (!$post) fehler('Nur POST erlaubt.', 405);
+    $titel = text($_POST['titel'] ?? '', 200);
+    $datum = $_POST['datum'] ?? '';
+    if ($titel === '') fehler('Bitte eine Überschrift eingeben.');
+    if (!datum_gueltig($datum)) fehler('Bitte ein gültiges Datum wählen.');
+    $text = str_replace("\r", '', text($_POST['text'] ?? '', 8000));
+    sperren();
+    $a = aktuelles_lesen();
+    $id = $_POST['id'] ?? '';
+    $i = $id === '' ? null : array_search($id, array_column($a['beitraege'], 'id'), true);
+    if ($id !== '' && $i === false) fehler('Diesen Beitrag gibt es nicht mehr. Bitte Seite neu laden.', 404);
+    $alt = $i === null ? [] : $a['beitraege'][$i];
+    $bild = $alt['bild'] ?? '';
+    $neuesBild = isset($_FILES['bild']) && $_FILES['bild']['error'] !== UPLOAD_ERR_NO_FILE;
+    if ($neuesBild || ($_POST['bild_entfernen'] ?? '') === '1') { aktuell_bild_loeschen($bild); $bild = ''; }
+    if ($id === '') $id = date('Ymd') . '-' . bin2hex(random_bytes(4));
+    if ($neuesBild) {
+        $name = $id . '-' . bin2hex(random_bytes(3)) . '.jpg';
+        bild_speichern('bild', AKTUELL . "/$name", 2400);
+        $bild = "aktuelles/$name";
+    }
+    $eintrag = ['id' => $id, 'datum' => $datum, 'titel' => $titel, 'text' => $text, 'bild' => $bild];
+    if ($i === null) $a['beitraege'][] = $eintrag; else $a['beitraege'][$i] = $eintrag;
+    antwort(['ok' => true, 'aktuelles' => aktuelles_schreiben($a)]);
+
+case 'beitrag_loeschen':
+    if (!$post) fehler('Nur POST erlaubt.', 405);
+    sperren();
+    $a = aktuelles_lesen();
+    $id = $_POST['id'] ?? '';
+    $i = array_search($id, array_column($a['beitraege'], 'id'), true);
+    if ($i === false) fehler('Diesen Beitrag gibt es nicht mehr.', 404);
+    aktuell_bild_loeschen($a['beitraege'][$i]['bild'] ?? '');
+    array_splice($a['beitraege'], $i, 1);
+    antwort(['ok' => true, 'aktuelles' => aktuelles_schreiben($a)]);
+
+case 'termin_speichern':
+    if (!$post) fehler('Nur POST erlaubt.', 405);
+    $titel = text($_POST['titel'] ?? '', 120);
+    $datum = $_POST['datum'] ?? '';
+    $link = text($_POST['link'] ?? '', 500);
+    if ($titel === '') fehler('Bitte einen Titel eingeben.');
+    if (!datum_gueltig($datum)) fehler('Bitte ein gültiges Datum wählen.');
+    if ($link !== '' && !preg_match('~^(#[a-z0-9-]+|https?://\S+)$~i', $link)) fehler('Der Link muss mit https:// beginnen.');
+    sperren();
+    $a = aktuelles_lesen();
+    $id = $_POST['id'] ?? '';
+    $i = $id === '' ? null : array_search($id, array_column($a['termine'], 'id'), true);
+    if ($id !== '' && $i === false) fehler('Diesen Termin gibt es nicht mehr. Bitte Seite neu laden.', 404);
+    $eintrag = ['id' => $id !== '' ? $id : date('Ymd') . '-' . bin2hex(random_bytes(4)), 'datum' => $datum,
+                'zeit' => text($_POST['zeit'] ?? '', 40), 'titel' => $titel, 'zeile' => text($_POST['zeile'] ?? '', 200), 'link' => $link];
+    if ($i === null) $a['termine'][] = $eintrag; else $a['termine'][$i] = $eintrag;
+    antwort(['ok' => true, 'aktuelles' => aktuelles_schreiben($a)]);
+
+case 'termin_loeschen':
+    if (!$post) fehler('Nur POST erlaubt.', 405);
+    sperren();
+    $a = aktuelles_lesen();
+    $i = array_search($_POST['id'] ?? '', array_column($a['termine'], 'id'), true);
+    if ($i === false) fehler('Diesen Termin gibt es nicht mehr.', 404);
+    array_splice($a['termine'], $i, 1);
+    antwort(['ok' => true, 'aktuelles' => aktuelles_schreiben($a)]);
+
 // ================= Sicherung =================
 case 'backup':
     if (!class_exists('ZipArchive')) fehler('Auf diesem Server fehlt die PHP-Erweiterung „zip“.', 500);
     $tmp = tempnam(sys_get_temp_dir(), 'acol');
     $zip = new ZipArchive();
     $zip->open($tmp, ZipArchive::OVERWRITE);
-    foreach (['ergebnisse', 'ergebnisse-raw', 'bilder'] as $ordner) {
+    foreach (['ergebnisse', 'ergebnisse-raw', 'bilder', 'aktuelles'] as $ordner) {
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(ROOT . "/$ordner", FilesystemIterator::SKIP_DOTS));
         foreach ($it as $datei) {
             if ($datei->isFile() && !str_starts_with($datei->getFilename(), '.')) {
@@ -234,6 +299,26 @@ default:
 }
 
 // ---------- Hilfsfunktionen ----------
+function aktuelles_lesen() {
+    $a = js_lesen(AKTUELL . '/daten.js', 'AKTUELLES');
+    return ['beitraege' => array_values((array)($a['beitraege'] ?? [])), 'termine' => array_values((array)($a['termine'] ?? []))];
+}
+/** Sortiert (Beiträge neueste zuerst, Termine nach Datum), räumt Termine auf, die über 30 Tage vorbei sind, und speichert. */
+function aktuelles_schreiben($a) {
+    usort($a['beitraege'], fn($x, $y) => strcmp($y['datum'], $x['datum']));
+    $grenze = date('Y-m-d', strtotime('-30 days'));
+    $a['termine'] = array_values(array_filter($a['termine'], fn($t) => $t['datum'] >= $grenze));
+    usort($a['termine'], fn($x, $y) => strcmp($x['datum'], $y['datum']));
+    @mkdir(AKTUELL, 0755, true);
+    js_schreiben(AKTUELL . '/daten.js', 'AKTUELLES', $a);
+    return $a;
+}
+function aktuell_bild_loeschen($bild) {
+    if (!$bild) return;
+    $pfad = realpath(ROOT . '/' . $bild);
+    if ($pfad && str_starts_with($pfad, realpath(AKTUELL) . '/')) unlink($pfad);
+}
+
 function daten_liste_aendern($datum, $hinzu) {
     $liste = RAW . '/dates.txt';
     $daten = is_file($liste) ? array_filter(array_map('trim', file($liste))) : [];

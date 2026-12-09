@@ -1,4 +1,5 @@
-// Hochladen direkt auf der Website: „Turnier hochladen“ (Ergebnisse) und „Fotos hinzufügen“ (Bilder).
+// Hochladen und Bearbeiten direkt auf der Website: „Turnier hochladen“ (Ergebnisse), „Fotos hinzufügen“ (Bilder)
+// und „Bearbeiten“ (Aktuelles: Beiträge und Termine).
 // Gespeichert wird über admin/api.php (PHP); Passwort einmal pro Sitzung.
 (function () {
   const API = 'admin/api.php';
@@ -37,7 +38,7 @@
 
   // Öffnet einen Dialog und zeigt das Passwortfeld nur, wenn noch nicht angemeldet
   async function oeffnen(dlg) {
-    const msg = $('.up-msg', dlg), feld = $('.up-field', dlg);
+    const msg = $('.up-msg', dlg), feld = $('.up-pw', dlg);
     meldung(msg, ''); feld.hidden = true;
     dlg.showModal();
     try {
@@ -50,13 +51,13 @@
   // Meldet an, falls nötig. Gibt false zurück, wenn es nicht geklappt hat.
   async function anmelden(dlg) {
     if (status && status.angemeldet) return true;
-    const pw = $('.up-field input', dlg), msg = $('.up-msg', dlg);
+    const pw = $('.up-pw input', dlg), msg = $('.up-msg', dlg);
     if (!status) await statusHolen();
     if (status.angemeldet) return true;
-    if (!pw.value) { $('.up-field', dlg).hidden = false; meldung(msg, 'Bitte das Upload-Passwort eingeben.', 'err'); pw.focus(); return false; }
+    if (!pw.value) { $('.up-pw', dlg).hidden = false; meldung(msg, 'Bitte das Upload-Passwort eingeben.', 'err'); pw.focus(); return false; }
     const r = await api('login', { passwort: pw.value });
     if (!r.ok) { meldung(msg, esc(r.fehler), 'err'); pw.select(); return false; }
-    csrf = r.csrf; status.angemeldet = true; merken(true); pw.value = ''; $('.up-field', dlg).hidden = true;
+    csrf = r.csrf; status.angemeldet = true; merken(true); pw.value = ''; $('.up-pw', dlg).hidden = true;
     return true;
   }
   function ablage(dlg, fn) {
@@ -206,11 +207,118 @@
     } catch (err) { alert(err.message); weg.hidden = !gemerkt(); }
     finally { weg.disabled = false; }
   });
+  // ================= Aktuelles bearbeiten =================
+  const sek = $('#aktuelles'), dBe = $('#dlg-beitrag'), dTe = $('#dlg-termin');
+  const heute = () => new Date().toLocaleDateString('sv');
+  const finde = (liste, id) => (window.AKTUELLES?.[liste] || []).find(x => x.id === id);
+  let beitrag = null, termin = null, foto = null;   // gerade bearbeitet (null = neu)
+
+  function modus(an) {
+    sek.classList.toggle('bearbeiten', an);
+    $('#b-bearbeiten').textContent = an ? '✓ Fertig' : '✎ Bearbeiten';
+    try { an ? sessionStorage.setItem('acol-bearbeiten', '1') : sessionStorage.removeItem('acol-bearbeiten'); } catch {}
+  }
+  $('#b-bearbeiten').addEventListener('click', () => modus(!sek.classList.contains('bearbeiten')));
+  try { if (sessionStorage.getItem('acol-bearbeiten') === '1') modus(true); } catch {}
+
+  sek.addEventListener('click', e => {
+    const b = e.target.closest('[data-neu], [data-beitrag], [data-termin]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();   // Termin-Kärtchen sind Links
+    if (b.dataset.neu === 'beitrag' || b.dataset.beitrag) beitragOeffnen(b.dataset.beitrag ? finde('beitraege', b.dataset.beitrag) : null);
+    else terminOeffnen(b.dataset.termin ? finde('termine', b.dataset.termin) : null);
+  });
+
+  // Speichern/Löschen gemeinsam: anmelden, senden, Seite mit den neuen Daten zeichnen
+  async function aendern(dlg, aktion, daten, knopf) {
+    const msg = $('.up-msg', dlg);
+    knopf.disabled = true;
+    try {
+      if (!await anmelden(dlg)) return;
+      meldung(msg, 'Wird gespeichert …');
+      const r = await api(aktion, daten);
+      if (!r.ok) { if (r.abgemeldet) $('.up-pw', dlg).hidden = false; throw new Error(r.fehler); }
+      window.aktuellesZeigen(r.aktuelles);
+      dlg.close();
+    } catch (err) { meldung(msg, esc(err.message), 'err'); }
+    finally { knopf.disabled = false; }
+  }
+  const feld = (dlg, n) => dlg.querySelector(`[name="${n}"]`);
+
+  // ---------- Beitrag ----------
+  const fotoImg = $('.ak-foto img', dBe), fotoWeg = $('.ak-foto-weg', dBe), fotoInput = $('.ak-foto input', dBe);
+  function fotoZeigen(src) { fotoImg.hidden = !src; if (src) fotoImg.src = src; fotoWeg.hidden = !src; }
+  function beitragOeffnen(b) {
+    beitrag = b; foto = null;
+    feld(dBe, 'titel').value = b ? b.titel : '';
+    feld(dBe, 'datum').value = b ? b.datum : heute();
+    feld(dBe, 'text').value = b ? b.text : '';
+    fotoZeigen(b && b.bild); foto = { entfernen: false, datei: null };
+    $('h2', dBe).textContent = b ? 'Beitrag bearbeiten' : 'Neuer Beitrag';
+    $('.ak-loeschen', dBe).hidden = !b;
+    oeffnen(dBe);
+    feld(dBe, 'titel').focus();
+  }
+  fotoInput.addEventListener('change', () => {
+    const f = fotoInput.files[0]; fotoInput.value = '';
+    if (!f) return;
+    if (fotoImg.src.startsWith('blob:')) URL.revokeObjectURL(fotoImg.src);
+    foto = { entfernen: false, datei: f };
+    fotoZeigen(URL.createObjectURL(f));
+  });
+  fotoWeg.addEventListener('click', () => { foto = { entfernen: true, datei: null }; fotoZeigen(''); });
+  $('.up-send', dBe).addEventListener('click', async e => {
+    const knopf = e.currentTarget, fd = new FormData();
+    fd.append('id', beitrag ? beitrag.id : '');
+    for (const n of ['titel', 'datum', 'text']) fd.append(n, feld(dBe, n).value);
+    if (!feld(dBe, 'titel').value.trim()) return meldung($('.up-msg', dBe), 'Bitte eine Überschrift eingeben.', 'err');
+    try { if (foto.datei) fd.append('bild', await verkleinern(foto.datei, 1600, 0.85), 'bild.jpg'); }
+    catch (err) { return meldung($('.up-msg', dBe), esc(err.message), 'err'); }
+    if (foto.entfernen) fd.append('bild_entfernen', '1');
+    aendern(dBe, 'beitrag_speichern', fd, knopf);
+  });
+  $('.ak-loeschen', dBe).addEventListener('click', e => {
+    if (!confirm(`Den Beitrag „${beitrag.titel}“ wirklich löschen?\n\nEr verschwindet sofort von der Website.`)) return;
+    aendern(dBe, 'beitrag_loeschen', { id: beitrag.id }, e.currentTarget);
+  });
+  schliessbar(dBe);
+
+  // ---------- Termin ----------
+  const seite = feld(dTe, 'seite'), urlFeld = $('.ak-url', dTe);
+  seite.innerHTML = '<option value="">– kein Link –</option>'
+    + [...document.querySelectorAll('#nav a')].map(a => `<option value="${esc(a.getAttribute('href'))}">Seite: ${esc(a.textContent.trim())}</option>`).join('')
+    + '<option value="url">Andere Webseite …</option>';
+  seite.addEventListener('change', () => { urlFeld.hidden = seite.value !== 'url'; });
+  function terminOeffnen(t) {
+    termin = t;
+    for (const n of ['titel', 'datum', 'zeit', 'zeile']) feld(dTe, n).value = t ? t[n] : '';
+    if (!t) feld(dTe, 'datum').value = heute();
+    const link = t ? t.link : '';
+    seite.value = !link ? '' : link[0] === '#' && seite.querySelector(`option[value="${CSS.escape(link)}"]`) ? link : 'url';
+    feld(dTe, 'url').value = seite.value === 'url' ? link : '';
+    urlFeld.hidden = seite.value !== 'url';
+    $('h2', dTe).textContent = t ? 'Termin bearbeiten' : 'Neuer Termin';
+    $('.ak-loeschen', dTe).hidden = !t;
+    oeffnen(dTe);
+    feld(dTe, 'titel').focus();
+  }
+  $('.up-send', dTe).addEventListener('click', e => {
+    if (!feld(dTe, 'titel').value.trim()) return meldung($('.up-msg', dTe), 'Bitte einen Titel eingeben.', 'err');
+    const daten = { id: termin ? termin.id : '', link: seite.value === 'url' ? feld(dTe, 'url').value.trim() : seite.value };
+    for (const n of ['titel', 'datum', 'zeit', 'zeile']) daten[n] = feld(dTe, n).value;
+    aendern(dTe, 'termin_speichern', daten, e.currentTarget);
+  });
+  $('.ak-loeschen', dTe).addEventListener('click', e => {
+    if (!confirm(`Den Termin „${termin.titel}“ wirklich löschen?`)) return;
+    aendern(dTe, 'termin_loeschen', { id: termin.id }, e.currentTarget);
+  });
+  schliessbar(dTe);
+
   // Beim Arbeiten am eigenen Rechner gleich nachsehen, ob man angemeldet ist (z. B. ohne Passwort)
   if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) statusHolen().catch(() => {});
 
   // Enter im Passwortfeld = Hochladen
-  document.querySelectorAll('dialog.up .up-field input').forEach(i => i.addEventListener('keydown', e => {
+  document.querySelectorAll('dialog.up .up-pw input').forEach(i => i.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); $('.up-send', i.closest('dialog')).click(); }
   }));
 })();

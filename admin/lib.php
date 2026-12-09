@@ -20,6 +20,7 @@ define('ROOT', $ROOT);
 define('RAW', "$ROOT/ergebnisse-raw");
 define('OUT', "$ROOT/ergebnisse");
 define('BILDER', "$ROOT/bilder");
+define('AKTUELL', "$ROOT/aktuelles");
 const SEITEN  = ['Ergebnis', 'Boardzettel', 'Privatscores', 'Verteilungen'];
 const DETAILS = ['Boardzettel', 'Privatscores', 'Verteilungen'];
 

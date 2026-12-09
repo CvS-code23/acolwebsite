@@ -193,6 +193,39 @@ dialog.up h2{margin:0 0 6px}
 .up-field[hidden]{display:none}
 .up-field input{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r)}
 .up-field input:focus{outline:none;border-color:var(--blue)}
+.up-field textarea,.up-field select{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-weight:400;font-size:.95rem;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;resize:vertical;line-height:1.5}
+.up-field textarea:focus,.up-field select:focus{outline:none;border-color:var(--blue)}
+.up-hilfe{font-size:.8rem;color:var(--muted);margin:-8px 0 14px}
+.up-hilfe code{background:var(--bg-alt);padding:1px 4px;border-radius:4px;font-size:.78rem}
+/* Aktuelles */
+.post + .post{border-top:1px solid var(--line);margin-top:36px;padding-top:32px}
+.post-d{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.post h1,.post h2{margin-top:0}
+.post-text p{color:var(--muted);margin-top:12px}
+.post-text p b{color:var(--ink)}
+.post:first-child .post-text p:first-child{font-size:1.08rem}
+.post img{display:block;max-width:100%;max-height:460px;border-radius:var(--r);margin-top:20px}
+.ak-edit{display:none !important}
+#aktuelles.bearbeiten .ak-edit{display:inline-block !important}
+#aktuelles.bearbeiten .ak-leiste{display:flex !important}
+#aktuelles.bearbeiten #b-bearbeiten{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ak-leiste{align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 24px;padding:14px 16px;background:var(--blue-soft);border-radius:var(--r);font-size:.88rem}
+.ak-btn{font:inherit;font-size:.8rem;font-weight:600;color:var(--blue);background:#fff;border:1px solid var(--blue);border-radius:6px;padding:4px 10px;cursor:pointer;margin-top:10px}
+.card .ak-btn{position:absolute;top:10px;right:10px;margin:0}
+#ak-termine .card{position:relative}
+#ak-termine .card.vorbei{opacity:.5}
+#ak-termine-kopf{display:flex;align-items:center;gap:16px}
+#ak-termine-kopf.leer{display:none}
+#aktuelles.bearbeiten #ak-termine-kopf.leer{display:flex}
+#ak-termine-kopf .btn-ghost{margin-top:22px}
+.ak-foto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-weight:400}
+.ak-foto img{width:96px;height:72px;object-fit:cover;border-radius:6px}
+.ak-foto input,.ak-foto [hidden]{display:none !important}
+.ak-foto label.btn-ghost{font-size:.85rem}
+.ak-zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ak-knoepfe{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ak-loeschen{font:inherit;font-size:.88rem;font-weight:600;color:#b00020;background:none;border:0;cursor:pointer;padding:6px 0}
+.ak-loeschen[hidden]{display:none}
 .up-msg{font-size:.9rem;margin:0 0 14px}
 .up-msg.err{color:#b00020}
 .up-msg.ok{color:#0a6b2e}
@@ -243,11 +276,7 @@ dialog.lightbox > button{position:fixed;top:14px;right:20px;background:none;bord
     <h1>Willkommen beim ACOL Bridgeclub</h1>
     <p class="lead">Turniere, Spielübungen mit Erklärungen und eine eigene Bridgeschule – für Anfänger, Fortgeschrittene und erfahrene Spieler. Mit und ohne Partner willkommen.</p>
 
-    <div class="grid3" style="margin-top:32px">
-      <a class="card link" href="#aktuelles"><div class="d">Neu</div><h3>Neue Location</h3><p>Seit 01.11.2026: Wagenbauerstraße 14, 81677 München</p></a>
-      <a class="card link" href="#kursangebot"><div class="d">Do, 10.12.2026</div><h3>Neuer Bridgekurs</h3><p>19 Uhr · Anfänger &amp; Fortgeschrittene</p></a>
-      <a class="card link" href="#tag-der-offenen-tuer"><div class="d">Sa, 12.12.2026</div><h3>Tag der offenen Tür</h3><p>10–19 Uhr · Keine Anmeldung nötig</p></a>
-    </div>
+    <div class="grid3" id="start-karten" style="margin-top:32px"></div>
 
     <div class="qa">
       <h2>Was ist Bridge?</h2>
@@ -314,21 +343,52 @@ dialog.lightbox > button{position:fixed;top:14px;right:20px;background:none;bord
 
   <!-- AKTUELLES -->
   <section class="page" id="aktuelles">
-    <div class="label">Aktuelles</div>
-    <h1>Wir haben eine neue Location</h1>
-    <p class="lead">Die Adresse lautet: <b style="color:var(--ink)">Wagenbauerstraße 14, 81677 München</b>.</p>
-    <p class="muted" style="margin-top:12px">Alle Zeiten finden Sie im <a href="#spielprogramm">Spiel- und Übungsprogramm</a>.<br>Schöne Grüße, Aurel Barber</p>
+    <div class="up-head">
+      <div class="label">Aktuelles</div>
+      <button class="btn-ghost" id="b-bearbeiten" type="button">✎ Bearbeiten</button>
+    </div>
+    <div class="ak-leiste ak-edit"><button class="btn" type="button" data-neu="beitrag">＋ Neuer Beitrag</button><span class="muted">Zum Ändern auf „Bearbeiten“ an einem Beitrag oder Termin klicken.</span></div>
+    <div id="ak-beitraege"></div>
 
     <div class="box" style="margin-top:32px">
       <h3>Vielen herzlichen Dank an alle, die gespendet haben!</h3>
       <p class="muted">Spendenkonto: Acol Bridgeclub e.V. · IBAN DE40 7009 3400 0040 3432 77</p>
     </div>
 
-    <h2>Weitere Termine</h2>
-    <div class="grid2">
-      <a class="card link" href="#kursangebot"><div class="d">Do, 10.12.2026 · 19 Uhr</div><h3>Neuer Bridgekurs</h3><p>Für Anfänger &amp; Fortgeschrittene</p></a>
-      <a class="card link" href="#tag-der-offenen-tuer"><div class="d">Sa, 12.12.2026 · 10–19 Uhr</div><h3>Tag der offenen Tür</h3><p>Alle Interessierten willkommen</p></a>
-    </div>
+    <div id="ak-termine-kopf"><h2>Termine</h2><button class="btn-ghost ak-edit" type="button" data-neu="termin">＋ Termin</button></div>
+    <div class="grid2" id="ak-termine"></div>
+
+    <dialog class="up" id="dlg-beitrag">
+      <button class="up-close" type="button" aria-label="Schließen">×</button>
+      <h2>Beitrag</h2>
+      <label class="up-field">Überschrift<input type="text" name="titel" maxlength="200"></label>
+      <label class="up-field">Datum<input type="date" name="datum"></label>
+      <label class="up-field">Text<textarea name="text" rows="8" maxlength="8000"></textarea></label>
+      <p class="up-hilfe">Leerzeile = neuer Absatz · <code>**fett**</code> · Link: <code>[Linktext](https://…)</code> oder Webadresse einfach einfügen</p>
+      <div class="up-field">Foto (optional)
+        <div class="ak-foto"><img alt="" hidden><label class="btn-ghost">Foto wählen<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden></label><button type="button" class="btn-ghost ak-foto-weg" hidden>Foto entfernen</button></div>
+      </div>
+      <label class="up-field up-pw" hidden>Upload-Passwort<input type="password" autocomplete="current-password"></label>
+      <p class="up-msg" hidden></p>
+      <div class="ak-knoepfe"><button class="btn up-send" type="button">Speichern</button><button class="ak-loeschen" type="button">Beitrag löschen</button></div>
+    </dialog>
+
+    <dialog class="up" id="dlg-termin">
+      <button class="up-close" type="button" aria-label="Schließen">×</button>
+      <h2>Termin</h2>
+      <label class="up-field">Titel<input type="text" name="titel" maxlength="120" placeholder="z. B. Neuer Bridgekurs"></label>
+      <div class="ak-zwei">
+        <label class="up-field">Datum<input type="date" name="datum"></label>
+        <label class="up-field">Uhrzeit (optional)<input type="text" name="zeit" maxlength="40" placeholder="z. B. 19 Uhr"></label>
+      </div>
+      <label class="up-field">Kurze Beschreibung (optional)<input type="text" name="zeile" maxlength="200" placeholder="z. B. Für Anfänger &amp; Fortgeschrittene"></label>
+      <label class="up-field">Verlinkt auf<select name="seite"></select></label>
+      <label class="up-field ak-url" hidden>Webadresse<input type="url" name="url" placeholder="https://…"></label>
+      <p class="up-hilfe">Vorbeigegangene Termine verschwinden von selbst von der Website.</p>
+      <label class="up-field up-pw" hidden>Upload-Passwort<input type="password" autocomplete="current-password"></label>
+      <p class="up-msg" hidden></p>
+      <div class="ak-knoepfe"><button class="btn up-send" type="button">Speichern</button><button class="ak-loeschen" type="button">Termin löschen</button></div>
+    </dialog>
 
     <p class="muted" style="margin-top:32px">Vorstand: Aurel Barber · <a href="mailto:info@acol-bridgeclub.de">info@acol-bridgeclub.de</a> · Tel. 0172 81 894 90</p>
   </section>
@@ -509,7 +569,7 @@ dialog.lightbox > button{position:fixed;top:14px;right:20px;background:none;bord
         <label>Ordner wählen<input type="file" webkitdirectory></label>
       </div>
       <div class="up-preview" hidden></div>
-      <label class="up-field" hidden>Upload-Passwort<input type="password" autocomplete="current-password"></label>
+      <label class="up-field up-pw" hidden>Upload-Passwort<input type="password" autocomplete="current-password"></label>
       <p class="up-msg" hidden></p>
       <button class="btn up-send" type="button" disabled>Hochladen</button>
     </dialog>
@@ -578,7 +638,7 @@ dialog.lightbox > button{position:fixed;top:14px;right:20px;background:none;bord
         Fotos hierher ziehen oder <label>Fotos wählen<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic"></label>
       </div>
       <div class="up-fotos"></div>
-      <label class="up-field" hidden>Upload-Passwort<input type="password" autocomplete="current-password"></label>
+      <label class="up-field up-pw" hidden>Upload-Passwort<input type="password" autocomplete="current-password"></label>
       <p class="up-msg" hidden></p>
       <button class="btn up-send" type="button" disabled>Foto hochladen</button>
     </dialog>
@@ -612,6 +672,7 @@ dialog.lightbox > button{position:fixed;top:14px;right:20px;background:none;bord
 
 <script src="ergebnisse/daten.js"></script>
 <script src="bilder/galerie.js"></script>
+<script src="aktuelles/daten.js"></script>
 <script src="admin/rudersyv.js"></script>
 <script src="upload.js" defer></script>
 <script>
@@ -672,6 +733,51 @@ function renderDetail(date, tab) {
     <tbody>${s.rows.map((r, ri) => `<tr class="${ri < 3 ? 'top' : ''}">${r.map((v, i) => { const c = s.columns[i] || ''; const cls = i === 0 ? 'rang' : (c === 'Paar' || c === 'Team') ? 'paar' : 'n'; return `<td class="${cls} ${opt(c) ? 'opt' : ''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`).join('')
     + t.notes.map(n => `<p class="muted" style="font-size:.88rem">${esc(n)}</p>`).join('');
 }
+
+// ---------- Aktuelles (Beiträge + Termine, bearbeitbar über upload.js) ----------
+const heute = () => new Date().toLocaleDateString('sv');
+const linkOk = u => /^(https?:\/\/|mailto:|tel:|#[\w-])/i.test(u);
+const linkHtml = (u, t) => linkOk(u) ? `<a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a>` : t;
+// Einfaches Textformat: Leerzeile = Absatz, **fett**, [Text](Adresse), Webadressen werden zu Links
+function textHtml(text) {
+  return String(text || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p)
+    .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)])/g, (m, t, u, nackt) => nackt ? linkHtml(nackt, nackt) : linkHtml(u, t))
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\n/g, '<br>') + '</p>').join('');
+}
+const textKurz = (text, max = 110) => {
+  const t = String(text || '').split(/\n\s*\n/)[0].replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+  return t.length > max ? t.slice(0, max).replace(/\s\S*$/, '') + ' …' : t;
+};
+function aktuellesZeigen(daten) {
+  window.AKTUELLES = daten = daten || { beitraege: [], termine: [] };
+  const B = daten.beitraege || [], T = daten.termine || [];
+  const kommend = T.filter(t => t.datum >= heute());
+  document.getElementById('ak-beitraege').innerHTML = B.map((b, i) => `<article class="post">
+      <div class="post-d">${fmt(b.datum)}</div>
+      <${i ? 'h2' : 'h1'}>${esc(b.titel)}</${i ? 'h2' : 'h1'}>
+      <div class="post-text">${textHtml(b.text)}</div>
+      ${b.bild ? `<img src="${esc(b.bild)}" alt="" loading="lazy">` : ''}
+      <button class="ak-btn ak-edit" type="button" data-beitrag="${esc(b.id)}">✎ Bearbeiten</button>
+    </article>`).join('') || '<p class="lead">Zurzeit gibt es keine Neuigkeiten.</p>';
+  // Im Bearbeiten-Modus auch vorbeigegangene Termine zeigen (ausgegraut), damit man sie löschen kann
+  const karte = (t, startseite) => {
+    const tag = `${wt(t.datum)}, ${fmt(t.datum)}`;
+    const kopf = startseite ? tag : [tag, t.zeit].filter(Boolean).join(' · ');
+    const zeile = startseite ? [t.zeit, t.zeile].filter(Boolean).join(' · ') : t.zeile;
+    const tagName = t.link && linkOk(t.link) ? 'a' : 'div';
+    const attr = tagName === 'a' ? ` href="${esc(t.link)}"${t.link[0] === '#' ? '' : ' target="_blank" rel="noopener"'}` : '';
+    return `<${tagName} class="card${tagName === 'a' ? ' link' : ''}${t.datum < heute() ? ' vorbei ak-edit' : ''}"${attr}><div class="d">${esc(kopf)}</div><h3>${esc(t.titel)}</h3>${zeile ? `<p>${esc(zeile)}</p>` : ''}`
+      + (startseite ? '' : `<button class="ak-btn ak-edit" type="button" data-termin="${esc(t.id)}">✎</button>`) + `</${tagName}>`;
+  };
+  document.getElementById('ak-termine').innerHTML = T.map(t => karte(t, false)).join('');
+  document.getElementById('ak-termine-kopf').classList.toggle('leer', !kommend.length);
+  // Startseite: neuester Beitrag + nächste Termine (zusammen höchstens 3 Kärtchen)
+  const neu = B.slice(0, Math.max(1, 3 - kommend.length)).map(b =>
+    `<a class="card link" href="#aktuelles"><div class="d">Neu</div><h3>${esc(b.titel)}</h3><p>${esc(textKurz(b.text))}</p></a>`);
+  document.getElementById('start-karten').innerHTML = neu.concat(kommend.slice(0, 3 - neu.length).map(t => karte(t, true))).join('');
+}
+aktuellesZeigen(window.AKTUELLES);
 
 // ---------- Galerie ----------
 const GAL = window.GALERIE || [];
